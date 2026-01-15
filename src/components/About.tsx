@@ -29,7 +29,6 @@ const About = () => {
   const [glitchActive, setGlitchActive] = useState(false);
 
   useEffect(() => {
-    // Periodic glitch effect
     const interval = setInterval(() => {
       setGlitchActive(true);
       setTimeout(() => setGlitchActive(false), 150);
@@ -38,35 +37,43 @@ const About = () => {
   }, []);
 
   return (
-    <section id="about" className="relative py-20 sm:py-32 px-4 sm:px-6 lg:px-8 border-t border-white/5 overflow-hidden">
-      {/* Holographic Background Effects */}
-      <div className="absolute inset-0 opacity-20 pointer-events-none">
-        {/* Scan Lines */}
-        <div 
-          className="absolute inset-0"
-          style={{
-            backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.03) 4px)',
-          }}
-        />
-        {/* Grid Overlay */}
-        <div 
-          className="absolute inset-0 opacity-30"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)
-            `,
-            backgroundSize: '80px 80px'
-          }}
-        />
+    <section id="about" className="relative py-20 sm:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      {/* Background Image - No Overlays */}
+      <div className="absolute inset-0 z-0">
+        {/* Hexagonal Pattern Background - Pure, no filters */}
+        <div className="absolute inset-0">
+          <img 
+            src="/hex.webp"
+            alt="Background"
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              console.log('Background image failed to load');
+            }}
+          />
+        </div>
+
+        {/* Animated holographic lines only */}
+        <div className="absolute inset-0 overflow-hidden opacity-10">
+          {[...Array(3)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
+              style={{
+                top: `${20 + i * 30}%`,
+                animation: `slideRight ${4 + i * 2}s ease-in-out infinite`,
+                animationDelay: `${i * 1.5}s`
+              }}
+            />
+          ))}
+        </div>
       </div>
 
       {/* Floating Geometric Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-10">
         {[...Array(4)].map((_, i) => (
           <div
             key={i}
-            className="absolute border border-white/5"
+            className="absolute border border-white/10"
             style={{
               width: `${200 + i * 100}px`,
               height: `${200 + i * 100}px`,
@@ -96,7 +103,7 @@ const About = () => {
           {/* Title with Holographic Lines */}
           <div className="flex items-center gap-4 sm:gap-6 mb-6 sm:mb-8">
             <div className="flex items-center gap-3">
-              <span className="text-[9px] sm:text-[10px] font-mono text-gray-600 tracking-wider border border-white/20 px-2 py-1 bg-black/50 backdrop-blur-sm">
+              <span className="text-[9px] sm:text-[10px] font-mono text-gray-600 tracking-wider border border-white/20 px-2 py-1 bg-black/80 backdrop-blur-sm">
                 001
               </span>
               <div className="h-px w-8 sm:w-12 bg-gradient-to-r from-white/50 to-transparent" />
@@ -119,23 +126,23 @@ const About = () => {
           </div>
         </div>
 
-        {/* About Text with Glass Morphism */}
+        {/* About Text with Dark Glass Morphism */}
         <div className="mb-16 sm:mb-24 space-y-6">
-          {/* Main Glass Card */}
-          <div className="relative backdrop-blur-xl bg-gradient-to-br from-white/10 via-white/5 to-transparent border border-white/20 p-6 sm:p-8 rounded-lg shadow-2xl group">
+          {/* Main Dark Glass Card */}
+          <div className="relative backdrop-blur-xl bg-black/80 border border-white/10 p-6 sm:p-8 rounded-lg shadow-2xl group">
             {/* Corner Brackets */}
-            <div className="absolute -top-2 -left-2 w-8 h-8 border-l-2 border-t-2 border-white/40" />
-            <div className="absolute -bottom-2 -right-2 w-8 h-8 border-r-2 border-b-2 border-white/40" />
+            <div className="absolute -top-2 -left-2 w-8 h-8 border-l-2 border-t-2 border-white/30" />
+            <div className="absolute -bottom-2 -right-2 w-8 h-8 border-r-2 border-b-2 border-white/30" />
             
-            {/* Glossy overlay */}
-            <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-lg pointer-events-none" />
+            {/* Subtle glossy overlay */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-lg pointer-events-none" />
             
             {/* Inner glow */}
-            <div className="absolute inset-0 rounded-lg shadow-inner" style={{ boxShadow: 'inset 0 0 20px rgba(255,255,255,0.05)' }} />
+            <div className="absolute inset-0 rounded-lg shadow-inner" style={{ boxShadow: 'inset 0 0 30px rgba(0,0,0,0.5)' }} />
             
             {/* Content */}
             <div className="relative z-10 space-y-4 sm:space-y-5">
-              <p className="text-base sm:text-lg font-light text-white/90 leading-relaxed tracking-wide">
+              <p className="text-base sm:text-lg font-light text-white/95 leading-relaxed tracking-wide">
                 Hi, I'm <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">A H Khan (Ahmed Hussain Khan)</span> — an AI and robotics researcher blending artificial intelligence and robotics to build systems that make real-world impact.
               </p>
               <p className="text-sm sm:text-base text-gray-400 font-light leading-relaxed tracking-wide">
@@ -148,7 +155,7 @@ const About = () => {
 
             {/* Animated border */}
             <div className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <div className="absolute inset-0 rounded-lg border border-white/30" style={{ 
+              <div className="absolute inset-0 rounded-lg border border-white/20" style={{ 
                 animation: 'borderPulse 2s ease-in-out infinite' 
               }} />
             </div>
@@ -159,7 +166,7 @@ const About = () => {
         <div className="relative">
           {/* Grid Label */}
           <div className="flex items-center gap-3 mb-6 sm:mb-8">
-            <span className="text-[9px] sm:text-[10px] font-mono text-gray-600 tracking-wider border border-white/20 px-2 py-1 bg-black/50 backdrop-blur-sm">
+            <span className="text-[9px] sm:text-[10px] font-mono text-gray-600 tracking-wider border border-white/20 px-2 py-1 bg-black/80 backdrop-blur-sm">
               EXPERTISE
             </span>
             <div className="h-px flex-1 bg-gradient-to-r from-white/30 to-transparent" />
@@ -174,14 +181,14 @@ const About = () => {
                 onMouseLeave={() => setActiveCard(null)}
                 className="group relative"
               >
-                {/* Glass Morphism Card */}
-                <div className="relative h-full backdrop-blur-xl bg-gradient-to-br from-white/[0.07] via-white/[0.03] to-transparent border border-white/10 hover:border-white/30 p-6 sm:p-8 transition-all duration-500 overflow-hidden">
+                {/* Dark Glass Morphism Card */}
+                <div className="relative h-full backdrop-blur-xl bg-black/85 border border-white/10 hover:border-white/25 p-6 sm:p-8 transition-all duration-500 overflow-hidden">
                   {/* Corner Accents */}
-                  <div className="absolute top-0 left-0 w-12 h-12 border-l-2 border-t-2 border-white/20 group-hover:border-white/40 transition-colors duration-500" />
-                  <div className="absolute bottom-0 right-0 w-12 h-12 border-r-2 border-b-2 border-white/20 group-hover:border-white/40 transition-colors duration-500" />
+                  <div className="absolute top-0 left-0 w-12 h-12 border-l-2 border-t-2 border-white/15 group-hover:border-white/30 transition-colors duration-500" />
+                  <div className="absolute bottom-0 right-0 w-12 h-12 border-r-2 border-b-2 border-white/15 group-hover:border-white/30 transition-colors duration-500" />
                   
                   {/* Holographic Number */}
-                  <div className="absolute top-4 right-4 text-5xl sm:text-6xl font-extralight text-white/[0.03] group-hover:text-white/10 transition-all duration-500">
+                  <div className="absolute top-4 right-4 text-5xl sm:text-6xl font-extralight text-white/[0.02] group-hover:text-white/[0.06] transition-all duration-500">
                     {String(idx + 1).padStart(2, '0')}
                   </div>
 
@@ -199,12 +206,12 @@ const About = () => {
                   <div 
                     className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                     style={{
-                      background: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.03) 4px)',
+                      background: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, 0.02) 2px, rgba(255, 255, 255, 0.02) 4px)',
                     }}
                   />
 
-                  {/* Glossy Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
+                  {/* Subtle Glossy Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/3 to-transparent pointer-events-none" />
 
                   {/* Content */}
                   <div className="relative z-10">
@@ -224,7 +231,7 @@ const About = () => {
                       {skill.skills.map((s) => (
                         <span 
                           key={s} 
-                          className="text-[8px] sm:text-[9px] font-light tracking-[0.15em] text-gray-600 border border-white/10 px-2 sm:px-3 py-1.5 bg-black/30 backdrop-blur-sm hover:text-white/90 hover:border-white/30 transition-all duration-300 cursor-default"
+                          className="text-[8px] sm:text-[9px] font-light tracking-[0.15em] text-gray-600 border border-white/10 px-2 sm:px-3 py-1.5 bg-black/50 backdrop-blur-sm hover:text-white/90 hover:border-white/30 transition-all duration-300 cursor-default"
                         >
                           {s}
                         </span>
@@ -239,8 +246,8 @@ const About = () => {
                 </div>
 
                 {/* Floating Indicator */}
-                <div className="absolute -top-1 -right-1 w-2 h-2 bg-white/0 group-hover:bg-white/50 rounded-full transition-all duration-500" 
-                     style={{ boxShadow: activeCard === idx ? '0 0 10px rgba(255,255,255,0.5)' : 'none' }} />
+                <div className="absolute -top-1 -right-1 w-2 h-2 bg-white/0 group-hover:bg-white/40 rounded-full transition-all duration-500" 
+                     style={{ boxShadow: activeCard === idx ? '0 0 10px rgba(255,255,255,0.4)' : 'none' }} />
               </div>
             ))}
           </div>
@@ -264,6 +271,10 @@ const About = () => {
         @keyframes borderPulse {
           0%, 100% { opacity: 0.3; }
           50% { opacity: 1; }
+        }
+        @keyframes slideRight {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
         }
       `}</style>
     </section>
