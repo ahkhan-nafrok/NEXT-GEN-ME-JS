@@ -25,13 +25,10 @@ const Hero = () => {
       setTimeout(randomGlitch, 50);
       setTimeout(randomGlitch, 100);
       setTimeout(randomGlitch, 150);
-      
       setTimeout(() => setGlitchActive(false), 200);
     }, 2000);
-
     return () => clearInterval(glitchInterval);
   }, []);
-
   return (
     <section className="min-h-screen flex items-center justify-center relative pt-32 sm:pt-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
       {/* Massive Background Image with Holographic Effects */}
@@ -51,7 +48,6 @@ const Hero = () => {
             }}
           />
         </div>
-
         {/* Holographic Scan Lines */}
         <div className="absolute inset-0 opacity-20 pointer-events-none" 
           style={{
@@ -59,7 +55,6 @@ const Hero = () => {
             animation: 'scanlines 8s linear infinite'
           }}
         />
-
         {/* Holographic Grid Overlay */}
         <div className="absolute inset-0 opacity-10" 
           style={{

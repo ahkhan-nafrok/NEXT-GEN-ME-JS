@@ -1,52 +1,92 @@
 'use client'
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 const BackgroundEffects = () => {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [scrollY, setScrollY] = useState(0);
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
+    let mouseX = 0;
+    let mouseY = 0;
+    let scrollY = 0;
+    
+    // Use RAF to batch updates and limit to 60fps
+    const updatePositions = () => {
+      // Update cursor glow using CSS transforms (GPU accelerated)
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${mouseX - 200}px, ${mouseY - 200}px, 0)`;
+      }
+      
+      // Update grid background
+      if (gridRef.current) {
+        gridRef.current.style.transform = `translate3d(0, ${scrollY * 0.3}px, 0)`;
+      }
     };
+
+    // Throttle mouse movement using RAF
+    const handleMouseMove = (e: MouseEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(() => {
+          updatePositions();
+          rafRef.current = null;
+        });
+      }
+    };
+
+    // Throttle scroll using RAF
     const handleScroll = () => {
-      setScrollY(window.scrollY);
+      scrollY = window.scrollY;
+      
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(() => {
+          updatePositions();
+          rafRef.current = null;
+        });
+      }
     };
     
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('scroll', handleScroll);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
     };
   }, []);
 
   return (
     <>
-      {/* Animated Grid Background */}
+      {/* Animated Grid Background - Using CSS transform for better performance */}
       <div className="fixed inset-0 opacity-[0.02] pointer-events-none">
         <div 
-          className="absolute inset-0" 
+          ref={gridRef}
+          className="absolute inset-0 will-change-transform" 
           style={{
             backgroundImage: `
               linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
               linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)
             `,
             backgroundSize: '50px 50px',
-            transform: `translateY(${scrollY * 0.3}px)`
           }}
         />
       </div>
 
-      {/* Cursor Glow */}
+      {/* Cursor Glow - Using transform instead of left/top for 60fps */}
       <div 
-        className="fixed w-[400px] h-[400px] rounded-full pointer-events-none z-50 transition-all duration-200 ease-out mix-blend-screen"
+        ref={cursorRef}
+        className="fixed w-[400px] h-[400px] rounded-full pointer-events-none z-50 mix-blend-screen will-change-transform"
         style={{
           background: 'radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%)',
-          left: mousePosition.x - 200,
-          top: mousePosition.y - 200,
-          filter: 'blur(30px)'
+          filter: 'blur(30px)',
+          left: 0,
+          top: 0,
         }}
       />
 

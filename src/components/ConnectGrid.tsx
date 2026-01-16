@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const socialLinks = [
   { label: "LINKEDIN", url: "https://linkedin.com/in/ahmedhussainkhan" },
@@ -13,27 +13,55 @@ const socialLinks = [
 const ConnectGrid = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const lastFrameTimeRef = useRef<number>(0);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { 
+      alpha: true,
+      desynchronized: true // Better performance
+    });
     if (!ctx) return;
     
     const setCanvasSize = () => {
       const rect = container.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio, 2); // Cap at 2x for performance
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+      ctx.scale(dpr, dpr);
     };
     setCanvasSize();
 
-    const resizeObserver = new ResizeObserver(setCanvasSize);
-    resizeObserver.observe(container);
+    // Intersection Observer - Pause animation when not visible
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsVisible(entries[0].isIntersecting);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(container);
 
-    // Create snow particles
-    const snowflakes = Array.from({ length: 70 }, () => ({
+    // Debounced resize handler
+    let resizeTimeout: NodeJS.Timeout;
+    const handleResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(setCanvasSize, 150);
+    };
+    window.addEventListener('resize', handleResize);
+
+    // Reduce particles on mobile for better performance
+    const isMobile = window.innerWidth < 768;
+    const particleCount = isMobile ? 40 : 70;
+
+    // Create snow particles with initial positions
+    const snowflakes = Array.from({ length: particleCount }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       radius: Math.random() * 2 + 0.3,
@@ -43,17 +71,39 @@ const ConnectGrid = () => {
     }));
 
     let windOffset = 0;
+    const targetFPS = 30; // 30fps is smooth enough for snow
+    const frameInterval = 1000 / targetFPS;
 
-    const animate = () => {
+    const animate = (currentTime: number) => {
+      if (!isVisible) {
+        rafRef.current = requestAnimationFrame(animate);
+        return;
+      }
+
+      // Throttle to 30fps
+      const elapsed = currentTime - lastFrameTimeRef.current;
+      if (elapsed < frameInterval) {
+        rafRef.current = requestAnimationFrame(animate);
+        return;
+      }
+      lastFrameTimeRef.current = currentTime - (elapsed % frameInterval);
+
+      // Clear canvas
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       
+      // Update wind
       windOffset += 0.002;
       const windForce = Math.sin(windOffset) * 0.2;
 
+      // Batch drawing operations
+      ctx.save();
+      
       snowflakes.forEach((flake) => {
+        // Update positions
         flake.y += flake.speedY;
         flake.x += flake.speedX + windForce;
 
+        // Reset if out of bounds
         if (flake.y > canvas.height) {
           flake.y = -10;
           flake.x = Math.random() * canvas.width;
@@ -61,25 +111,36 @@ const ConnectGrid = () => {
         if (flake.x > canvas.width) flake.x = 0;
         else if (flake.x < 0) flake.x = canvas.width;
 
+        // Draw snowflake with glow in one operation
+        const gradient = ctx.createRadialGradient(
+          flake.x, flake.y, 0,
+          flake.x, flake.y, flake.radius + 1
+        );
+        gradient.addColorStop(0, `rgba(255, 255, 255, ${flake.opacity})`);
+        gradient.addColorStop(0.7, `rgba(255, 255, 255, ${flake.opacity * 0.5})`);
+        gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        
+        ctx.fillStyle = gradient;
         ctx.beginPath();
-        ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
-        ctx.fill();
-
-        // Subtle glow
-        ctx.beginPath();
-        ctx.arc(flake.x, flake.y, flake.radius + 0.5, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity * 0.3})`;
+        ctx.arc(flake.x, flake.y, flake.radius + 1, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      requestAnimationFrame(animate);
+      ctx.restore();
+      rafRef.current = requestAnimationFrame(animate);
     };
 
-    animate();
+    rafRef.current = requestAnimationFrame(animate);
 
-    return () => resizeObserver.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(resizeTimeout);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, [isVisible]);
 
   return (
     <section 
