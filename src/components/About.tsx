@@ -38,21 +38,30 @@ const About = () => {
 
   return (
     <section id="about" className="relative py-20 sm:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
-      {/* Background Image - No Overlays */}
+      {/* Background Image with Overlays */}
       <div className="absolute inset-0 z-0">
-        {/* Hexagonal Pattern Background - Pure, no filters */}
+        {/* Hexagonal Pattern Background */}
         <div className="absolute inset-0">
           <img 
             src="/hex.webp"
             alt="Background"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover opacity-60"
             onError={(e) => {
               console.log('Background image failed to load');
             }}
           />
         </div>
 
-        {/* Animated holographic lines only */}
+        {/* Minimal Overlay for Subtle Touch */}
+        <div className="absolute inset-0 bg-black/50" />
+
+        {/* Subtle Vignette Effect */}
+        <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/40" />
+
+        {/* Bottom Fade Out Gradient */}
+        <div className="absolute inset-x-0 bottom-0 h-64 sm:h-80 lg:h-96 bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-none" />
+
+        {/* Animated holographic lines */}
         <div className="absolute inset-0 overflow-hidden opacity-10">
           {[...Array(3)].map((_, i) => (
             <div
