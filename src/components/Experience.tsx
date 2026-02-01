@@ -101,14 +101,38 @@ const Experience = () => {
 
   return (
     <section id="experience" className="relative py-20 sm:py-32 px-4 sm:px-6 lg:px-8 overflow-hidden bg-black">
-      {/* Animated Background Grid */}
-      <div className="absolute inset-0 opacity-[0.015] pointer-events-none">
+
+      {/* ── MESH GRADIENT BACKGROUND ── */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: `
+            radial-gradient(ellipse 80% 50% at 10% 20%,  rgba(139, 92, 246, 0.25) 0%, transparent 70%),
+            radial-gradient(ellipse 60% 40% at 85% 15%,  rgba(34, 211, 238, 0.18) 0%, transparent 70%),
+            radial-gradient(ellipse 70% 50% at 75% 70%,  rgba(139, 92, 246, 0.2)  0%, transparent 70%),
+            radial-gradient(ellipse 50% 45% at 20% 75%,  rgba(52, 211, 153, 0.2)  0%, transparent 70%),
+            radial-gradient(ellipse 40% 35% at 50% 45%,  rgba(34, 211, 238, 0.12) 0%, transparent 70%),
+            radial-gradient(ellipse 55% 40% at 90% 45%,  rgba(52, 211, 153, 0.15) 0%, transparent 70%)
+          `
+        }}
+      />
+
+      {/* Dark vignette – keeps edges black so it doesn't bleed into adjacent sections */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(ellipse 70% 60% at 50% 50%, transparent 40%, rgba(0,0,0,0.7) 100%)'
+        }}
+      />
+
+      {/* Background Grid */}
+      <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.06 }}>
         <div 
           className="absolute inset-0" 
           style={{
             backgroundImage: `
-              linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)
+              linear-gradient(rgba(255,255,255,0.4) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(255,255,255,0.4) 1px, transparent 1px)
             `,
             backgroundSize: '60px 60px'
           }}
@@ -116,11 +140,11 @@ const Experience = () => {
       </div>
 
       {/* Floating Holographic Lines */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-30">
         {[...Array(2)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-full h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"
+            className="absolute w-full h-px bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent"
             style={{
               top: `${30 + i * 40}%`,
               animation: `slideRight ${6 + i * 2}s ease-in-out infinite`,
@@ -130,6 +154,7 @@ const Experience = () => {
         ))}
       </div>
 
+      {/* ── CONTENT ── */}
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Header Section */}
         <div className="mb-16 sm:mb-24">
