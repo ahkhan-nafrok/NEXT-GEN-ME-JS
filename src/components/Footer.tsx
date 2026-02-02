@@ -22,7 +22,7 @@ const Footer = () => {
         </div>
         <div className="h-px w-full bg-white/5 mb-6 sm:mb-8" />
         <p className="text-center text-[9px] sm:text-[10px] text-gray-700 font-light tracking-[0.15em] sm:tracking-[0.2em]">
-          © 2025 A H KHAN • BANGALORE, INDIA
+          © 2026 A H KHAN • BANGALORE, INDIA
         </p>
       </div>
     </footer>
