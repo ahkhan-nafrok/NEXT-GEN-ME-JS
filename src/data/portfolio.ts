@@ -165,8 +165,8 @@ export const socialLinks = [
   { label: "LINKEDIN", url: "https://linkedin.com/in/ahmedhussainkhan" },
   { label: "GITHUB", url: "https://github.com/ahkhan-nafrok" },
   { label: "EMAIL", url: "mailto:ahkhan.nafrok@gmail.com" },
-  { label: "NAFROK", url: "https://www.nafrok.com" },
-  { label: "AIXROBO", url: "https://www.aixrobo.com" },
+  { label: "NAFROK", url: "https://nafrok.com" },
+  { label: "AIXROBO", url: "https://aixrobo.com" },
   { label: "RESUME", url: "#" }
 ];
 
