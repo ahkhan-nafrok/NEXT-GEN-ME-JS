@@ -186,9 +186,12 @@ const Hero = () => {
           >
             <span className="relative inline-block">
               {/* Main text */}
+              {/* FIX: was transition-all — that included text-shadow which the GPU cannot composite.
+                  Lighthouse flagged this as a non-composited animation causing CLS jank.
+                  transition-transform is GPU-safe. text-shadow is set directly via JS ref, not CSS transition. */}
               <span
                 ref={glitchContainerRef}
-                className="relative z-10 transition-all duration-100"
+                className="relative z-10 transition-transform duration-100"
                 style={{ textShadow: '0 0 5px rgba(255,255,255,0.3)' }}
               >
                 A H KHAN

@@ -29,47 +29,90 @@ const Contact = () => {
         </div>
 
         <div className="border border-white/5 bg-white/[0.01] p-6 sm:p-10 backdrop-blur-sm">
+          {/*
+            FIX: Accessibility — Lighthouse flagged all 4 form controls as
+            "Form elements do not have associated labels". Labels existed visually
+            but were NOT linked to inputs via htmlFor/id pairs.
+            
+            Screen readers and mobile assistive tech announce unlabelled inputs as
+            just "edit text" with no context. This also breaks autofill on mobile
+            because browsers use label text + input type to determine what to fill.
+            
+            Fix: each label gets htmlFor="field-name", each input gets id="field-name".
+            The label text itself (NAME, EMAIL etc) stays identical — no visual change.
+          */}
           <div className="space-y-4 sm:space-y-6">
             <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
-              <div className="group">
-                <label className="block text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-gray-600 mb-2 sm:mb-3">NAME</label>
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="block text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-gray-600 mb-2 sm:mb-3"
+                >
+                  NAME
+                </label>
                 <input
+                  id="contact-name"
                   type="text"
+                  autoComplete="name"
                   value={formData.name}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({...formData, name: e.target.value})}
-                  className="w-full px-0 py-2 sm:py-3 bg-transparent border-b border-white/10 text-white text-xs sm:text-sm font-light tracking-wide focus:border-white/30 focus:outline-none transition-all"
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full px-0 py-2 sm:py-3 bg-transparent border-b border-white/10 text-white text-xs sm:text-sm font-light tracking-wide focus:border-white/30 focus:outline-none transition-colors"
                 />
               </div>
-              <div className="group">
-                <label className="block text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-gray-600 mb-2 sm:mb-3">EMAIL</label>
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="block text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-gray-600 mb-2 sm:mb-3"
+                >
+                  EMAIL
+                </label>
                 <input
+                  id="contact-email"
                   type="email"
+                  autoComplete="email"
                   value={formData.email}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({...formData, email: e.target.value})}
-                  className="w-full px-0 py-2 sm:py-3 bg-transparent border-b border-white/10 text-white text-xs sm:text-sm font-light tracking-wide focus:border-white/30 focus:outline-none transition-all"
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full px-0 py-2 sm:py-3 bg-transparent border-b border-white/10 text-white text-xs sm:text-sm font-light tracking-wide focus:border-white/30 focus:outline-none transition-colors"
                 />
               </div>
             </div>
-            <div className="group">
-              <label className="block text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-gray-600 mb-2 sm:mb-3">SUBJECT</label>
+
+            <div>
+              <label
+                htmlFor="contact-subject"
+                className="block text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-gray-600 mb-2 sm:mb-3"
+              >
+                SUBJECT
+              </label>
               <input
+                id="contact-subject"
                 type="text"
                 value={formData.subject}
-                onChange={(e) => setFormData({...formData, subject: e.target.value})}
-                className="w-full px-0 py-2 sm:py-3 bg-transparent border-b border-white/10 text-white text-xs sm:text-sm font-light tracking-wide focus:border-white/30 focus:outline-none transition-all"
+                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                className="w-full px-0 py-2 sm:py-3 bg-transparent border-b border-white/10 text-white text-xs sm:text-sm font-light tracking-wide focus:border-white/30 focus:outline-none transition-colors"
               />
             </div>
-            <div className="group">
-              <label className="block text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-gray-600 mb-2 sm:mb-3">MESSAGE</label>
+
+            <div>
+              <label
+                htmlFor="contact-message"
+                className="block text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-gray-600 mb-2 sm:mb-3"
+              >
+                MESSAGE
+              </label>
               <textarea
+                id="contact-message"
                 rows={6}
                 value={formData.message}
-                onChange={(e) => setFormData({...formData, message: e.target.value})}
-                className="w-full px-0 py-2 sm:py-3 bg-transparent border-b border-white/10 text-white text-xs sm:text-sm font-light tracking-wide focus:border-white/30 focus:outline-none transition-all resize-none"
+                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                className="w-full px-0 py-2 sm:py-3 bg-transparent border-b border-white/10 text-white text-xs sm:text-sm font-light tracking-wide focus:border-white/30 focus:outline-none transition-colors resize-none"
               />
             </div>
+
             <button
               onClick={handleSubmit}
+              type="button"
+              aria-label="Send message via email"
               className="group relative w-full px-6 sm:px-8 py-3 sm:py-4 bg-white text-black hover:bg-transparent hover:text-white border border-white transition-all duration-500 text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] overflow-hidden"
             >
               <span className="relative z-10">SEND MESSAGE</span>
@@ -81,8 +124,12 @@ const Contact = () => {
         <div className="grid sm:grid-cols-3 gap-px bg-white/5 mt-8 sm:mt-12">
           {contactInfo.map((info, idx) => (
             <div key={idx} className="bg-black p-6 sm:p-8 text-center border border-white/5">
-              <h4 className="text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-white/90 mb-2 sm:mb-3">{info.title}</h4>
-              <p className="text-[9px] sm:text-[10px] text-gray-600 font-light tracking-wide">{info.value}</p>
+              <h4 className="text-[9px] sm:text-[10px] font-light tracking-[0.25em] sm:tracking-[0.3em] text-white/90 mb-2 sm:mb-3">
+                {info.title}
+              </h4>
+              <p className="text-[9px] sm:text-[10px] text-gray-600 font-light tracking-wide">
+                {info.value}
+              </p>
             </div>
           ))}
         </div>
