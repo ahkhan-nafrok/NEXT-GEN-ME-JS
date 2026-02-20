@@ -7,28 +7,50 @@ const BackgroundEffects = () => {
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
+    // PERF: Touch devices have no cursor — skip the entire cursor glow setup
+    // This saves a persistent GPU layer and RAF calls on every mobile device
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+
+    if (isTouchDevice) {
+      // Hide the cursor glow element entirely on touch devices
+      if (cursorRef.current) {
+        cursorRef.current.style.display = 'none';
+      }
+      // Still set up scroll handler for grid parallax, but skip mouse handling
+      const handleScrollMobile = () => {
+        if (rafRef.current === null) {
+          rafRef.current = requestAnimationFrame(() => {
+            if (gridRef.current) {
+              gridRef.current.style.transform = `translate3d(0, ${window.scrollY * 0.3}px, 0)`;
+            }
+            rafRef.current = null;
+          });
+        }
+      };
+      window.addEventListener('scroll', handleScrollMobile, { passive: true });
+      return () => {
+        window.removeEventListener('scroll', handleScrollMobile);
+        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      };
+    }
+
+    // Desktop: full mouse + scroll tracking
     let mouseX = 0;
     let mouseY = 0;
     let scrollY = 0;
-    
-    // Use RAF to batch updates and limit to 60fps
+
     const updatePositions = () => {
-      // Update cursor glow using CSS transforms (GPU accelerated)
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${mouseX - 200}px, ${mouseY - 200}px, 0)`;
       }
-      
-      // Update grid background
       if (gridRef.current) {
         gridRef.current.style.transform = `translate3d(0, ${scrollY * 0.3}px, 0)`;
       }
     };
 
-    // Throttle mouse movement using RAF
     const handleMouseMove = (e: MouseEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
-      
       if (rafRef.current === null) {
         rafRef.current = requestAnimationFrame(() => {
           updatePositions();
@@ -37,10 +59,8 @@ const BackgroundEffects = () => {
       }
     };
 
-    // Throttle scroll using RAF
     const handleScroll = () => {
       scrollY = window.scrollY;
-      
       if (rafRef.current === null) {
         rafRef.current = requestAnimationFrame(() => {
           updatePositions();
@@ -48,26 +68,24 @@ const BackgroundEffects = () => {
         });
       }
     };
-    
+
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('scroll', handleScroll);
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-      }
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   return (
     <>
-      {/* Animated Grid Background - Using CSS transform for better performance */}
+      {/* Animated Grid Background */}
       <div className="fixed inset-0 opacity-[0.02] pointer-events-none">
-        <div 
+        <div
           ref={gridRef}
-          className="absolute inset-0 will-change-transform" 
+          className="absolute inset-0 will-change-transform"
           style={{
             backgroundImage: `
               linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
@@ -78,54 +96,49 @@ const BackgroundEffects = () => {
         />
       </div>
 
-      {/* Cursor Glow - Using transform instead of left/top for 60fps */}
-      <div 
+      {/* Cursor Glow — hidden on touch devices via JS above */}
+      <div
         ref={cursorRef}
         className="fixed w-[400px] h-[400px] rounded-full pointer-events-none z-50 mix-blend-screen will-change-transform"
         style={{
-          background: 'radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%)',
           filter: 'blur(30px)',
           left: 0,
           top: 0,
         }}
       />
 
-      {/* Global Animations Styles */}
+      {/* Global Keyframes — defined once here so all components can reference them */}
       <style jsx global>{`
         @keyframes float {
           0%, 100% { transform: translateY(0px) rotate(0deg); }
           50% { transform: translateY(-30px) rotate(5deg); }
         }
         @keyframes disperse {
-          0% {
-            opacity: 0.8;
-            transform: translate(0, 0) scale(1);
-          }
-          100% {
-            opacity: 0;
-            transform: translate(var(--x, 50px), var(--y, 50px)) scale(0);
-          }
+          0% { opacity: 0.8; transform: translate(0, 0) scale(1); }
+          100% { opacity: 0; transform: translate(var(--x, 50px), var(--y, 50px)) scale(0); }
         }
         @keyframes scanlines {
-          0% { transform: translateY(0); }
+          0%   { transform: translateY(0); }
           100% { transform: translateY(50px); }
         }
         @keyframes slideRight {
-          0% { transform: translateX(-100%); }
+          0%   { transform: translateX(-100%); }
           100% { transform: translateX(200%); }
         }
         @keyframes scan {
           0%, 100% { top: 0%; opacity: 0; }
-          50% { top: 50%; opacity: 1; }
-          100% { top: 100%; opacity: 0; }
+          50%       { top: 50%; opacity: 1; }
+          100%      { top: 100%; opacity: 0; }
         }
         @keyframes orbit {
-          from { 
-            transform: translate(-50%, -50%) rotate(0deg) translateX(150px) rotate(0deg); 
-          }
-          to { 
-            transform: translate(-50%, -50%) rotate(360deg) translateX(150px) rotate(-360deg); 
-          }
+          from { transform: translate(-50%, -50%) rotate(0deg) translateX(150px) rotate(0deg); }
+          to   { transform: translate(-50%, -50%) rotate(360deg) translateX(150px) rotate(-360deg); }
+        }
+        /* PERF: Scan line used by Experience component — CSS-only, no RAF */
+        @keyframes scanLine {
+          0%   { transform: translateY(-100%); }
+          100% { transform: translateY(2000%); }
         }
       `}</style>
     </>
