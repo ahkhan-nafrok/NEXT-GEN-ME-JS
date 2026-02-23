@@ -5,7 +5,7 @@ import Image from 'next/image';
 const skills = [
   {
     title: "AI & MACHINE LEARNING",
-    desc: "Deep expertise in Computer Vision, Deep Learning, Neural Networks, and NLP for robotics applications.",
+    desc: "Deep Interest in Computer Vision, Deep Learning, Neural Networks, and NLP for robotics applications.",
     skills: ["TENSORFLOW", "PYTORCH", "OPENCV", "DEEP LEARNING"],
   },
   {
@@ -20,8 +20,8 @@ const skills = [
   },
   {
     title: "FULL-STACK DEVELOPMENT",
-    desc: "Comprehensive expertise in React.js, Next.js, Android, Python, and Node.js.",
-    skills: ["REACT.JS", "PYTHON", "KOTLIN", "NODE.JS"],
+    desc: "Comprehensive Expertise in React.js, Next.js, Android, Python, and Node.js.",
+    skills: ["REACT.JS", "PYTHON", "KOTLIN", "NODE.JS", "NEXT.JS"],
   },
 ];
 
@@ -187,7 +187,7 @@ const About = () => {
               </p>
               <p className="text-sm sm:text-base text-gray-400 font-light leading-relaxed tracking-wide">
                 With over{' '}
-                <span className="text-white/90 font-normal">2+ years of hands-on experience</span> in AI, robotics, and web development, I've been building intelligent products across AI models, full-stack development (React, JavaScript, Python, Kotlin), Android applications, and machine learning systems.
+                <span className="text-white/90 font-normal">3+ years of hands-on experience</span> in AI, Drones, and web development, I've been building intelligent products across AI models, full-stack development (React, JavaScript, Python, Kotlin), Android applications, and machine learning systems.
               </p>
               <p className="text-sm sm:text-base text-gray-400 font-light leading-relaxed tracking-wide">
                 At{' '}
