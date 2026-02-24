@@ -141,7 +141,7 @@ export const clients = [
 export const skills = [
   {
     title: "AI & MACHINE LEARNING",
-    desc: "Deep expertise in Computer Vision, Deep Learning, Neural Networks, and NLP for robotics applications.",
+    desc: "Deep Interest in Computer Vision, Deep Learning, Neural Networks, and NLP for robotics applications.",
     skills: ["TENSORFLOW", "PYTORCH", "OPENCV", "DEEP LEARNING"]
   },
   {
