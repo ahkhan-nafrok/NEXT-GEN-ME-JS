@@ -285,17 +285,19 @@ const Hero = () => {
           </div>
 
           {/* Description */}
-          <div className="relative max-w-3xl mx-auto px-4">
-            <div className="relative backdrop-blur-xl bg-gradient-to-br from-white/10 via-white/5 to-transparent border border-white/20 p-5 sm:p-7 rounded-lg shadow-2xl">
-              <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-lg pointer-events-none" />
-              <div className="absolute inset-0 rounded-lg shadow-inner" style={{ boxShadow: 'inset 0 0 20px rgba(255,255,255,0.05)' }} />
-              <p className="text-xs sm:text-sm font-light text-white/90 leading-relaxed tracking-wide relative z-10">
-                Building next-generation AI-driven humanoid robots, autonomous drones, and professional websites. Founder of{' '}
-                <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">NAFROK</span> and{' '}
-                <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">AIxRobo</span> in Bangalore, India.
-              </p>
-            </div>
-          </div>
+       <div className="relative max-w-3xl mx-auto px-4">
+  <div className="relative backdrop-blur-xl bg-gradient-to-br from-white/10 via-white/5 to-transparent border border-white/20 p-5 sm:p-7 rounded-lg shadow-2xl">
+    <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-lg pointer-events-none" />
+    <div className="absolute inset-0 rounded-lg shadow-inner" style={{ boxShadow: 'inset 0 0 20px rgba(255,255,255,0.05)' }} />
+    <p className="text-xs sm:text-sm font-light text-white/90 leading-relaxed tracking-wide relative z-10">
+      Building AI-driven humanoid robots, autonomous drones, and full-stack web solutions from{' '}
+      <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">Bangalore, India</span>
+      {' '}— where hardware meets intelligence. Founder of{' '}
+      <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">NAFROK</span> and{' '}
+      <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">AIxRobo</span>.
+    </p>
+  </div>
+</div>
         </div>
 
         {/* CTA Buttons */}

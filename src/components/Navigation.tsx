@@ -31,7 +31,7 @@ const Navigation = () => {
                   {/* PERF: Next.js Image handles lazy loading, size hints, and format conversion */}
                   <div className="rotating-logo w-full h-full relative">
                     <Image
-                      src="/vercel.png"
+                      src="/vercel.webp"
                       alt="AK Logo"
                       fill
                       sizes="40px"

@@ -2,20 +2,19 @@
 import React, { useState } from 'react';
 
 // ─── Data ────────────────────────────────────────────────────────────────────
-
 const projects = [
   {
     title:    "NAFROK",
     subtitle: "Professional Web Design Agency",
     description:
-      "Founded and scaled NAFROK as a full-service web design agency in Bangalore — delivering 30+ custom websites with fixed pricing (₹15K-45K) and a 1–3 week turnaround across Interior Design, Restaurants, E-commerce, CA Firms, and more.",
+      "Started NAFROK with a simple belief — small businesses deserve great websites without agency-scale invoices. Based in Bangalore, we've since delivered 30+ custom sites across industries, with fixed pricing and a delivery timeline most agencies won't promise.",
     highlights: [
-      { label: "30+ Projects",       detail: "High-converting sites across diverse industries" },
+      { label: "30+ Projects",       detail: "High-converting websites across diverse industries" },
       { label: "Fixed Pricing",      detail: "₹15K–45K packages, no hidden costs, money-back guarantee" },
-      { label: "1–3 Week Delivery",  detail: "Fastest turnaround with full quality assurance" },
+      { label: "1–3 Week Delivery",  detail: "Fastest turnaround without compromising quality" },
       { label: "125% Conversion",    detail: "Average client conversion rate boost via strategic design" },
-      { label: "SEO Optimised",      detail: "All sites rank on Google with mobile-first approach" },
-      { label: "End-to-End",         detail: "Design, development, hosting, maintenance, support" },
+      { label: "SEO Optimised",      detail: "Every site built to rank on Google, mobile-first" },
+      { label: "End-to-End",         detail: "Design, development, hosting, maintenance & support" },
     ],
     tags:         ["nafrok.com", "Web Design", "E-commerce", "SEO", "Agency"],
     iconType:     "globe",
@@ -28,16 +27,16 @@ const projects = [
     title:    "Retail Joints",
     subtitle: "Call Center Infrastructure",
     description:
-      "Designed and deployed a complete 20+ computer call-center system from scratch, focusing on cost efficiency, scalability, and bulletproof performance.",
+      "Took on the challenge of building a fully operational call center from zero — 20+ machines, network, software, and security. Every rupee was accounted for. The result was a system that runs lean and handles real production load without fuss.",
     highlights: [
-      { label: "20+ PC Builds",      detail: "Custom-assembled for call center operations" },
-      { label: "Cost-ROI Analysis",  detail: "Max performance-per-rupee across all hardware" },
-      { label: "Network Setup",      detail: "Call management software & comms infrastructure" },
+      { label: "20+ PC Builds",      detail: "Custom-assembled systems for call center operations" },
+      { label: "Cost-ROI Analysis",  detail: "Max performance-per-rupee across all hardware decisions" },
+      { label: "Network Setup",      detail: "Call management software & communications infrastructure" },
       { label: "Security Layer",     detail: "Network security protocols & system safeguards" },
     ],
     tags:         ["Hardware", "Systems", "Infrastructure", "Optimization"],
     iconType:     "computer",
-    year:         "2024",
+    year:         "2023",
     accentGlow:   "rgba(161,161,170,0.15)",
     accentBg:     "rgba(161,161,170,0.025)",
     featured:     false,
@@ -46,12 +45,12 @@ const projects = [
     title:    "AIxRescue",
     subtitle: "Intelligent Disaster Response",
     description:
-      "Next-gen autonomous disaster management integrating aerial drone swarms and ground robots for real-time search, rescue, and situation analysis.",
+      "Disasters don't wait — and neither should rescue systems. AIxRescue coordinates drone swarms and ground robots to map, detect, and respond in real time. Built for the scenarios where every second directly determines who survives.",
     highlights: [
       { label: "Drone Swarms",       detail: "Coordinated autonomous search & rescue missions" },
-      { label: "Real-time Mapping",  detail: "AI-based disaster area situation analysis" },
-      { label: "Victim Detection",   detail: "Thermal imaging + computer vision for survivor ID" },
-      { label: "Resource Dashboard", detail: "Centralised management for emergency teams" },
+      { label: "Real-time Mapping",  detail: "AI-based disaster area analysis & situational awareness" },
+      { label: "Victim Detection",   detail: "Thermal imaging + computer vision for survivor identification" },
+      { label: "Resource Dashboard", detail: "Centralised command interface for emergency response teams" },
     ],
     tags:         ["Drones", "AI", "Emergency", "Autonomous"],
     iconType:     "drone1",
@@ -64,12 +63,12 @@ const projects = [
     title:    "AIxDrone",
     subtitle: "Autonomous Flight System",
     description:
-      "Advanced autonomous flight platform with AI navigation, multi-sensor fusion, real-time obstacle avoidance, and swarm coordination technology.",
+      "Not just a drone — an aerial intelligence platform. AIxDrone fuses LiDAR, GPS, and IMU data to navigate, avoid, and decide in real time. Designed from the ground up for multi-drone coordination and environments where GPS alone isn't enough.",
     highlights: [
-      { label: "AI Navigation",      detail: "Autonomous path planning & decision algorithms" },
-      { label: "Sensor Fusion",      detail: "LiDAR, GPS & IMU combined for env. awareness" },
-      { label: "Object Tracking",    detail: "Real-time detection & tracking for flight safety" },
-      { label: "Swarm Intel",        detail: "Multi-drone coordination & formation protocols" },
+      { label: "AI Navigation",      detail: "Autonomous path planning & real-time decision algorithms" },
+      { label: "Sensor Fusion",      detail: "LiDAR, GPS & IMU combined for full environmental awareness" },
+      { label: "Object Tracking",    detail: "Real-time detection & tracking for safe autonomous flight" },
+      { label: "Swarm Intel",        detail: "Multi-drone coordination & dynamic formation protocols" },
     ],
     tags:         ["Autonomous", "Vision", "Sensors", "AI"],
     iconType:     "drone2",
@@ -79,17 +78,17 @@ const projects = [
     featured:     false,
   },
   {
-    title:    "ROI in LLMs",
-    subtitle: "Published Research Paper",
+    title:    "AI Research",
+    subtitle: "Published Research Papers",
     description:
-      "Academic research evaluating the economic viability of Large Language Models — covering cost analysis, energy efficiency, RAG integration, and SLM vs LLM trade-offs for real business use.",
+      "Two papers exploring very different corners of AI. The first asks a practical question the industry avoids — are LLMs actually worth the cost? The second asks a bigger one — what happens to humanity when AGI takes over completely? One is economics, the other is a warning.",
     highlights: [
-      { label: "Economic Analysis",  detail: "Cost-to-performance viability of LLM deployment" },
-      { label: "Energy Metrics",     detail: "Environmental impact & efficiency benchmarks" },
-      { label: "LLM vs SLM",         detail: "Comparative business-use case evaluation" },
-      { label: "RAG Efficiency",     detail: "Retrieval-Augmented Generation in real-world apps" },
+      { label: "ROI in LLMs",           detail: "Economic viability of LLM deployment — cost, energy, and real business trade-offs" },
+      { label: "LLM vs SLM",            detail: "Comparative analysis for practical, production-grade AI decisions" },
+      { label: "RAG Efficiency",         detail: "Retrieval-Augmented Generation evaluated in real-world applications" },
+      { label: "Alien Intelligence",     detail: "Sci-fi research paper — AGI takeover scenarios and 10–15 year civilisation predictions" },
     ],
-    tags:         ["Research", "LLM", "Economics", "RAG"],
+    tags:         ["Research", "LLM", "Economics", "RAG", "AGI"],
     iconType:     "research",
     year:         "2024",
     accentGlow:   "rgba(167,139,250,0.2)",
@@ -438,7 +437,7 @@ const Projects = () => {
         {/* ── Footer ── */}
         <div className="mt-20 sm:mt-28 flex items-center justify-center gap-4">
           <div className="h-px w-10 bg-white/[0.07]" />
-          <Mono>{projects.length} PROJECTS · BANGALORE 2024–2025</Mono>
+          <Mono>{projects.length} PROJECTS · BANGALORE 2023–2026</Mono>
           <div className="h-px w-10 bg-white/[0.07]" />
         </div>
 

@@ -1,6 +1,18 @@
 'use client'
 import React from 'react';
-import { clients } from '@/data/portfolio';
+import Image from 'next/image';
+
+export const clients = [
+  { name: "NAFROK", type: "Professional web solutions", url: "https://katana-wheat.vercel.app/", img: "/nafrok.webp" },
+  { name: "SLATE BOOKS", type: "E-commerce Store", url: "https://www.slatebooks.in/", img: "/GTA.webp" },
+  { name: "Computer Builder", type: "Online Store", url: "https://www.computerbuilder.in/", img: "/computer.webp" },
+  { name: "Aizaz Marble", type: "Granites & Marbles", url: "https://www.aizazmarbles.in/", img: "/aizaz.webp" },
+  { name: "Stanwyck Interior", type: "Interior Design", url: "https://stanwyck-interior.vercel.app/", img: "/interir.webp" },
+  { name: "FoundersHub", type: "CA Firm", url: "https://tal-1.vercel.app/", img: "/clients/foundershub.png" },
+  { name: "AIxRobo", type: "AI & Robotics", url: "https://aixrobo.com/", img: "/aixrobo.webp" },
+  { name: "Bao Bangalore", type: "Cafe & Restaurant", url: "https://baobangalore.vercel.app/", img: "/baobang.webp" },
+  { name: "DOFU Japanese", type: "Restaurant", url: "https://dofu-two.vercel.app/", img: "/dofu.webp" }
+];
 
 const Gallery = () => {
   return (
@@ -25,8 +37,13 @@ const Gallery = () => {
               rel="noopener noreferrer"
               className="group bg-black border border-white/5 hover:border-white/20 transition-all duration-500 relative overflow-hidden"
             >
-              <div className="aspect-video bg-gradient-to-br from-white/5 to-transparent flex items-center justify-center group-hover:from-white/10 transition-all duration-700 relative">
-                <div className="text-5xl sm:text-7xl opacity-10 group-hover:opacity-20 transition-opacity group-hover:scale-110 duration-700">▭</div>
+              <div className="aspect-video relative overflow-hidden">
+                <Image
+                  src={client.img}
+                  alt={client.name}
+                  fill
+                  className="object-cover object-top opacity-60 group-hover:opacity-90 group-hover:scale-105 transition-all duration-700"
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <span className="text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.3em] text-white font-light">VIEW SITE →</span>
                 </div>

@@ -5,22 +5,22 @@ import Image from 'next/image';
 const skills = [
   {
     title: "AI & MACHINE LEARNING",
-    desc: "Deep Interest in Computer Vision, Deep Learning, Neural Networks, and NLP for robotics applications.",
+    desc: "Deep Interest in Computer Vision, Deep Learning, Neural Networks, and NLP — applied directly to robotics research and real-world systems.",
     skills: ["TENSORFLOW", "PYTORCH", "OPENCV", "DEEP LEARNING"],
   },
   {
     title: "RESEARCH PUBLICATIONS",
-    desc: "Published research on 'ROI in LLM' analyzing ROI limitations in Large Language Models.",
+    desc: "Published research on 'ROI in LLM' — analyzing the return-on-investment limitations within Large Language Models and their economic impact.",
     skills: ["LLM RESEARCH", "ROI ANALYSIS", "AI ECONOMICS"],
   },
   {
     title: "UAV & AUTONOMOUS DRONES",
-    desc: "Specialized in UAVs, drone development, and ArduPilot flight control systems.",
+    desc: "Specializing in UAV systems, custom drone development, and ArduPilot-based flight control for autonomous operations.",
     skills: ["ARDUPILOT", "DRONE SWARMS", "FLIGHT CONTROL"],
   },
   {
     title: "FULL-STACK DEVELOPMENT",
-    desc: "Comprehensive Expertise in React.js, Next.js, Android, Python, and Node.js.",
+    desc: "Hands-on experience building across the full stack — React.js, Next.js, Android, Python, and Node.js from prototype to production.",
     skills: ["REACT.JS", "PYTHON", "KOTLIN", "NODE.JS", "NEXT.JS"],
   },
 ];
@@ -178,23 +178,24 @@ const About = () => {
               }}
             />
             <div className="relative z-10 space-y-4 sm:space-y-5">
-              <p className="text-base sm:text-lg font-light text-white/95 leading-relaxed tracking-wide">
-                Hi, I'm{' '}
-                <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">
-                  A H Khan (Ahmed Hussain Khan)
-                </span>{' '}
-                — an AI and robotics researcher blending artificial intelligence and robotics to build systems that make real-world impact.
-              </p>
-              <p className="text-sm sm:text-base text-gray-400 font-light leading-relaxed tracking-wide">
-                With over{' '}
-                <span className="text-white/90 font-normal">3+ years of hands-on experience</span> in AI, Drones, and web development, I've been building intelligent products across AI models, full-stack development (React, JavaScript, Python, Kotlin), Android applications, and machine learning systems.
-              </p>
-              <p className="text-sm sm:text-base text-gray-400 font-light leading-relaxed tracking-wide">
-                At{' '}
-                <span className="text-white/90 font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">NAFROK</span>, we've successfully delivered{' '}
-                <span className="text-white/90 font-normal">30+ professional websites</span> for businesses across multiple industries. At{' '}
-                <span className="text-white/90 font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">AIxRobo</span>, I'm leading projects like AIxRescue, AIxDrone, and research in physical intelligence.
-              </p>
+          <p className="text-base sm:text-lg font-light text-white/95 leading-relaxed tracking-wide">
+  Hi, I'm{' '}
+  <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">
+    A H Khan (Ahmed Hussain Khan)
+  </span>{' '}
+  — an AI and Robotics Researcher focused on blending Artificial intelligence with physical systems to build things that create real-world impact.
+</p>
+<p className="text-sm sm:text-base text-gray-400 font-light leading-relaxed tracking-wide">
+  With{' '}
+  <span className="text-white/90 font-normal">3+ years of hands-on experience</span> in AI, drones, and web development, I've built across a broad range — intelligent AI models, full-stack applications (React, JavaScript, Python, Kotlin), Android development, and machine learning systems.
+</p>
+<p className="text-sm sm:text-base text-gray-400 font-light leading-relaxed tracking-wide">
+  At{' '}
+  <span className="text-white/90 font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">NAFROK</span>, We've delivered{' '}
+  <span className="text-white/90 font-normal">30+ Professional websites</span> for Businesses across multiple Industries.  <br />
+  <br /> At{' '}
+  <span className="text-white/90 font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">AIxRobo</span>, I lead Ongoing Projects including AIxRescue, AIxDrone, and Active Research in LLMs & Physical Intelligence.
+</p>
             </div>
             <div className="absolute inset-0 rounded-lg border border-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           </div>
