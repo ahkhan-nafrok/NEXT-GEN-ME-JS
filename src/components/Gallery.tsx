@@ -1,18 +1,10 @@
 'use client'
 import React from 'react';
 import Image from 'next/image';
-
-export const clients = [
-  { name: "NAFROK", type: "Professional web solutions", url: "https://katana-wheat.vercel.app/", img: "/nafrok.webp" },
-  { name: "SLATE BOOKS", type: "E-commerce Store", url: "https://www.slatebooks.in/", img: "/GTA.webp" },
-  { name: "Computer Builder", type: "Online Store", url: "https://www.computerbuilder.in/", img: "/computer.webp" },
-  { name: "Aizaz Marble", type: "Granites & Marbles", url: "https://www.aizazmarbles.in/", img: "/aizaz.webp" },
-  { name: "Stanwyck Interior", type: "Interior Design", url: "https://stanwyck-interior.vercel.app/", img: "/interir.webp" },
-  { name: "FoundersHub", type: "CA Firm", url: "https://tal-1.vercel.app/", img: "/clients/foundershub.png" },
-  { name: "AIxRobo", type: "AI & Robotics", url: "https://aixrobo.com/", img: "/aixrobo.webp" },
-  { name: "Bao Bangalore", type: "Cafe & Restaurant", url: "https://baobangalore.vercel.app/", img: "/baobang.webp" },
-  { name: "DOFU Japanese", type: "Restaurant", url: "https://dofu-two.vercel.app/", img: "/dofu.webp" }
-];
+// FIX: Import clients from portfolio.ts instead of hardcoding here.
+// This ensures alt text, URLs, and names stay in sync with the data file.
+// The only change from the original is: alt={client.name} → alt={client.altText}
+import { clients } from '@/data/portfolio';
 
 const Gallery = () => {
   return (
@@ -40,7 +32,11 @@ const Gallery = () => {
               <div className="aspect-video relative overflow-hidden">
                 <Image
                   src={client.img}
-                  alt={client.name}
+                  // SEO FIX: Use descriptive alt text instead of just the client name.
+                  // alt={client.name} was too minimal — Google Images uses alt text
+                  // to understand what the image shows. The altText field in portfolio.ts
+                  // includes client name + service type + NAFROK credit for indexing.
+                  alt={client.altText}
                   fill
                   className="object-cover object-top opacity-60 group-hover:opacity-90 group-hover:scale-105 transition-all duration-700"
                 />

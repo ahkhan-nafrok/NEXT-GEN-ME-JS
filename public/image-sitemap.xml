@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Image Sitemap for ahkhan.online
+  
+  This file is separate from sitemap.xml because Next.js's MetadataRoute.Sitemap
+  does not yet support the image sitemap extension natively.
+  
+  Place this file at: /public/image-sitemap.xml
+  It will be accessible at: https://www.ahkhan.online/image-sitemap.xml
+  
+  Submit BOTH sitemap.xml and this file in Google Search Console:
+    Search Console → Sitemaps → Add:
+      https://www.ahkhan.online/sitemap.xml
+      https://www.ahkhan.online/image-sitemap.xml
+  
+  Update lastmod when you change images.
+  Filename notes:
+    - a-h-khan.webp   → Profile photo, used as OG image
+    - ra99.webp       → Hero background image
+    - All client .webp → Portfolio/gallery screenshots
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
+  <url>
+    <loc>https://www.ahkhan.online/</loc>
+
+    <!-- Profile / OG image -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/a-h-khan.webp</image:loc>
+      <image:title>A H Khan — AI &amp; Robotics Researcher, Bangalore</image:title>
+      <image:caption>A H Khan (Ahmed Hussain Khan), AI and Robotics Researcher, Founder of NAFROK and AIxRobo, based in Bangalore, India</image:caption>
+    </image:image>
+
+    <!-- Hero background -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/ra99.webp</image:loc>
+      <image:title>A H Khan — Hero Background</image:title>
+      <image:caption>A H Khan, AI &amp; Robotics Researcher from Bangalore, India</image:caption>
+    </image:image>
+
+    <!-- AIxRobo company -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/aixrobo.webp</image:loc>
+      <image:title>AIxRobo — AI Robotics Company Website by A H Khan</image:title>
+      <image:caption>AIxRobo website — AI robotics company founded by A H Khan in Bangalore, developing humanoid robots and autonomous drones</image:caption>
+    </image:image>
+
+    <!-- NAFROK agency -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/nafrok.webp</image:loc>
+      <image:title>NAFROK — Professional Web Design Agency Website by A H Khan</image:title>
+      <image:caption>NAFROK website — professional web design agency in Bangalore founded by A H Khan, delivering 30+ custom websites</image:caption>
+    </image:image>
+
+    <!-- LLM ROI Research -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/llmsroi.webp</image:loc>
+      <image:title>ROI in LLMs — Research Paper by A H Khan</image:title>
+      <image:caption>Research paper by A H Khan analyzing return on investment limitations in Large Language Model deployment</image:caption>
+    </image:image>
+
+    <!-- Slate Books client -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/GTA.webp</image:loc>
+      <image:title>Slate Books — E-commerce Website designed by NAFROK</image:title>
+      <image:caption>Slate Books e-commerce website — designed and developed by A H Khan at NAFROK web design agency Bangalore</image:caption>
+    </image:image>
+
+    <!-- Computer Builder client -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/computer.webp</image:loc>
+      <image:title>Computer Builder — Online Store designed by NAFROK</image:title>
+      <image:caption>Computer Builder online store — website designed and developed by A H Khan at NAFROK, Bangalore</image:caption>
+    </image:image>
+
+    <!-- Aizaz Marbles client -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/aizaz.webp</image:loc>
+      <image:title>Aizaz Marble Traders — Granite &amp; Marble Website designed by NAFROK</image:title>
+      <image:caption>Aizaz Marble Traders e-commerce website — granite and marble business site designed by A H Khan at NAFROK, Bangalore</image:caption>
+    </image:image>
+
+    <!-- Stanwyck Interior client -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/interir.webp</image:loc>
+      <image:title>Stanwyck Interior Design — Portfolio Website designed by NAFROK</image:title>
+      <image:caption>Stanwyck Interior Design portfolio website — designed and developed by A H Khan at NAFROK web design agency</image:caption>
+    </image:image>
+
+    <!-- Bao Bangalore client -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/baobang.webp</image:loc>
+      <image:title>Bao Bangalore — Cafe &amp; Restaurant Website designed by NAFROK</image:title>
+      <image:caption>Bao Bangalore cafe and restaurant website — designed by A H Khan at NAFROK, Bangalore</image:caption>
+    </image:image>
+
+    <!-- DOFU Japanese client -->
+    <image:image>
+      <image:loc>https://www.ahkhan.online/dofu.webp</image:loc>
+      <image:title>DOFU Japanese — Restaurant Website designed by NAFROK</image:title>
+      <image:caption>DOFU Japanese restaurant website — designed and developed by A H Khan at NAFROK web design agency, Bangalore</image:caption>
+    </image:image>
+
+  </url>
+</urlset>
