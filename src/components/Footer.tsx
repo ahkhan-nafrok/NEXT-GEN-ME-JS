@@ -1,20 +1,19 @@
+// PATH: src/components/Footer.tsx
+// CHANGES: Added BLOG to footerLinks + urlMap | Internal routes use next/link
 'use client'
 import React from 'react';
-import { socialLinks } from '@/data/portfolio';
+import Link from 'next/link';
 
-// URL map matches labels in socialLinks to their actual href values.
-// RESUME opens the ConnectGrid resume link — update the URL string
-// below when you have a hosted resume file.
 const urlMap: Record<string, string> = {
-  LINKEDIN: "https://linkedin.com/in/ahmedhussainkhan",
-  GITHUB:   "https://github.com/ahkhan-nafrok",
-  EMAIL:    "mailto:ahkhan.nafrok@gmail.com",
-  NAFROK:   "https://www.nafrok.com",
-  AIXROBO:  "https://aixrobo.com",
-  RESUME:   "#", // Replace with hosted .pdf or .docx URL when ready
+  LINKEDIN: 'https://linkedin.com/in/ahmedhussainkhan',
+  GITHUB:   'https://github.com/ahkhan-nafrok',
+  EMAIL:    'mailto:ahkhan.nafrok@gmail.com',
+  NAFROK:   'https://www.nafrok.com',
+  AIXROBO:  'https://aixrobo.com',
+  BLOG:     '/blog',
 };
 
-const footerLinks = ['LINKEDIN', 'GITHUB', 'EMAIL', 'NAFROK', 'AIXROBO'] as const;
+const footerLinks = ['LINKEDIN', 'GITHUB', 'EMAIL', 'NAFROK', 'AIXROBO', 'BLOG'] as const;
 
 const Footer = () => {
   return (
@@ -36,6 +35,19 @@ const Footer = () => {
                 const href       = urlMap[label];
                 const isExternal = href.startsWith('http');
                 const isEmail    = href.startsWith('mailto');
+                const isInternal = href.startsWith('/');
+
+                if (isInternal) {
+                  return (
+                    <Link
+                      key={label}
+                      href={href}
+                      className="text-[9px] sm:text-[10px] font-light tracking-[0.2em] sm:tracking-[0.25em] text-gray-600 hover:text-white transition-colors"
+                    >
+                      {label}
+                    </Link>
+                  );
+                }
 
                 return (
                   <a
@@ -43,7 +55,7 @@ const Footer = () => {
                     href={href}
                     {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     aria-label={
-                      isEmail    ? 'Email A H Khan' :
+                      isEmail    ? 'Email A H Khan'  :
                       isExternal ? `Visit ${label}` :
                       label
                     }
