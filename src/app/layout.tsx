@@ -123,12 +123,16 @@ export const metadata: Metadata = {
   // ─── Verification ────────────────────────────────────────────────────────
   // Uncomment and paste your token from Google Search Console when ready.
   // Go to Search Console → Settings → Ownership verification → HTML tag method.
-  // verification: {
-  //   google: "paste-your-token-here",
+ 
   // },
 
+  
   // ─── Category ────────────────────────────────────────────────────────────
-  category: "technology",
+category: "technology",
+
+verification: {
+  google: "EHzku5Kk2ZrSXyxakDlc9VUE2a4trhmf0kWzJlpp8QE",
+},
 
   // ─── Other / Custom Meta Tags ────────────────────────────────────────────
   // These render as <meta name="..." content="..."> tags.
