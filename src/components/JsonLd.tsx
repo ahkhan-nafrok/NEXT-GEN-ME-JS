@@ -1,11 +1,26 @@
 // PATH: src/components/JsonLd.tsx
-// ADDITIONS vs previous version:
-//   + profilePageSchema  — Google-recommended schema for personal portfolio/profile pages (2024+)
-//   + speakable          — added to websiteSchema, tells AI/voice assistants what to read
-//   + blogSchema         — CollectionPage for /blog, links author entity back to Person
-//   + 3 more FAQ entries — AEO-targeted: autonomous systems, tech stack, contact
-//   + breadcrumbs        — Blog added at position 6
-// Everything else is identical to the previous version.
+//
+// Server Component — renders JSON-LD structured data into <head> server-side.
+// Google reads this immediately without waiting for JavaScript to execute.
+//
+// ─── Schema inventory ────────────────────────────────────────────────────────
+//   1.  Person              — A H Khan entity, credentials, knowsAbout, graph links
+//   2.  ProfessionalService — NAFROK with offers + local signals
+//   3.  Organization        — AIxRobo with areaServed + knowsAbout
+//   4.  WebSite + Speakable — sitelinks eligibility + AI Overview body targeting
+//   5.  ProfilePage         — Google 2024+ recommended for portfolio pages
+//   6.  Blog CollectionPage — /blog entity linked to Person
+//   7.  FAQPage             — 10 AEO-targeted Q&A pairs
+//   8.  BreadcrumbList      — real URL paths only (no hash anchors)
+//   9.  ScholarlyArticle    — ROI in LLMs research with @id + url
+//
+// ─── Fixes vs previous version ───────────────────────────────────────────────
+//   FIX 1: Speakable — xpath (head meta) → cssSelector (visible body content)
+//   FIX 2: BreadcrumbList — hash anchor items removed (not valid page URLs)
+//   FIX 3: Person.worksFor — added @id refs linking to defined schemas
+//   FIX 4: ScholarlyArticle — added @id + url + isPartOf
+//   FIX 5: Person.hasCredential — Google + Coursera certs added (E-E-A-T)
+//   FIX 6: FAQPage — upgraded to 10-question AEO set (discovery + research queries)
 
 const BASE_URL = 'https://www.ahkhan.online';
 
@@ -41,12 +56,24 @@ const personSchema = {
     'https://github.com/ahkhan-nafrok',
     'https://twitter.com/AHMEDAlp15',
   ],
+  // FIX 3: @id references now link to the fully-defined schemas below.
+  // Previously orphaned nodes — now a proper connected entity graph.
   worksFor: [
-    { '@type': 'Organization', name: 'AIxRobo', url: 'https://aixrobo.com' },
-    { '@type': 'Organization', name: 'NAFROK',  url: 'https://www.nafrok.com' },
+    {
+      '@type': 'Organization',
+      '@id': `${BASE_URL}/#aixrobo`,
+      name: 'AIxRobo',
+      url: 'https://aixrobo.com',
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${BASE_URL}/#nafrok`,
+      name: 'NAFROK',
+      url: 'https://www.nafrok.com',
+    },
   ],
   founder: [
-    { '@type': 'Organization', '@id': `${BASE_URL}/#nafrok`, name: 'NAFROK' },
+    { '@type': 'Organization', '@id': `${BASE_URL}/#nafrok`,  name: 'NAFROK' },
     { '@type': 'Organization', '@id': `${BASE_URL}/#aixrobo`, name: 'AIxRobo' },
   ],
   alumniOf: {
@@ -60,6 +87,40 @@ const personSchema = {
       addressCountry: 'IN',
     },
   },
+  // FIX 5: hasCredential — direct E-E-A-T authority signals.
+  // Google treats verifiable credentials as expertise proof for the entity.
+  hasCredential: [
+    {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'Fundamentals of Digital Marketing',
+      credentialCategory: 'Certificate',
+      recognizedBy: {
+        '@type': 'Organization',
+        name: 'Google',
+        url: 'https://grow.google',
+      },
+    },
+    {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'Search Engine Marketing (SEO)',
+      credentialCategory: 'Certificate',
+      recognizedBy: {
+        '@type': 'Organization',
+        name: 'Google',
+        url: 'https://grow.google',
+      },
+    },
+    {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'Profit Analysis using Economics',
+      credentialCategory: 'Certificate',
+      recognizedBy: {
+        '@type': 'Organization',
+        name: 'Coursera',
+        url: 'https://www.coursera.org',
+      },
+    },
+  ],
   knowsAbout: [
     'Artificial Intelligence',
     'Machine Learning',
@@ -75,7 +136,15 @@ const personSchema = {
     'Disaster Management Systems',
     'Full-Stack Web Development',
     'ArduPilot',
+    'Large Language Models',
+    'Retrieval-Augmented Generation',
+    'Sensor Fusion',
+    'Swarm Intelligence',
   ],
+  knowsLanguage: {
+    '@type': 'Language',
+    name: 'English',
+  },
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Bangalore',
@@ -166,12 +235,29 @@ const aixroboSchema = {
   },
   description:
     'AIxRobo is an AI robotics company founded by A H Khan in Bangalore, India. The company develops humanoid robots, autonomous drone systems, and AI-powered disaster management platforms including AIxRescue and AIxDrone.',
+  areaServed: ['Bangalore', 'Karnataka', 'India', 'Global'],
+  knowsAbout: [
+    'Autonomous Robotics',
+    'Humanoid Robots',
+    'Drone Systems',
+    'Computer Vision',
+    'Disaster Management AI',
+    'Physical Intelligence',
+    'Swarm Intelligence',
+  ],
   sameAs: ['https://www.ahkhan.online', 'https://linkedin.com/in/ahmedhussainkhan'],
 };
 
-// ─── 4. WebSite (+ speakable) ─────────────────────────────────────────────────
-// speakable tells AI assistants and voice search which content to read aloud.
-// xpath targets the page title and meta description — the two clearest identity signals.
+// ─── 4. WebSite + Speakable ───────────────────────────────────────────────────
+// FIX 1: Speakable now uses cssSelector targeting visible BODY content.
+// Previous version used xpath on <head> meta — Speakable is for readable page
+// content, not metadata. Google AI Overview extracts from what users actually see.
+//
+// cssSelector targets:
+//   h1         — hero name heading (strongest identity signal on page)
+//   #about p   — about section paragraph (bio, most descriptive body text)
+//
+// If you rename section IDs, update these selectors to match.
 const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -188,17 +274,14 @@ const websiteSchema = {
   inLanguage: 'en-US',
   speakable: {
     '@type': 'SpeakableSpecification',
-    xpath: [
-      '/html/head/title',
-      "/html/head/meta[@name='description']/@content",
-    ],
+    cssSelector: ['h1', '#about p'],
   },
 };
 
 // ─── 5. ProfilePage ───────────────────────────────────────────────────────────
-// Google's recommended schema for personal portfolio / profile pages (introduced 2024).
-// The mainEntity link + dateModified signal to crawlers that this page IS A H Khan's
-// canonical profile, not just a page that mentions him.
+// Google's 2024+ recommended schema for personal portfolio pages.
+// mainEntity signals this page IS the canonical entity page for A H Khan —
+// not just a page that mentions him.
 const profilePageSchema = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
@@ -220,9 +303,6 @@ const profilePageSchema = {
 };
 
 // ─── 6. Blog CollectionPage ───────────────────────────────────────────────────
-// Establishes /blog as an authored collection linked back to the Person entity.
-// This helps AI crawlers (Perplexity, ChatGPT browsing) attribute blog content
-// to A H Khan specifically rather than treating it as an anonymous page.
 const blogSchema = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -244,8 +324,16 @@ const blogSchema = {
 };
 
 // ─── 7. FAQPage ───────────────────────────────────────────────────────────────
-// These exact Q&A pairs are indexed for Google's FAQ rich results and serve as
-// AEO targets — they're phrased the way users and AI assistants actually ask.
+// FIX 6: 10-question AEO set replacing the old 8 brand-only questions.
+//
+// Mix of query types:
+//   Identity    (#1, #2)  — "who is" / "what does X do"
+//   Companies   (#3, #4)  — brand + service searches
+//   Projects    (#5, #6)  — specific technology searches
+//   Discovery   (#7, #8)  — people who don't know you yet
+//   Credibility (#9, #10) — hiring / collaboration intent
+//
+// Rule: key fact always in sentence 1 — AI Overview reads first 1–2 sentences.
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -255,7 +343,15 @@ const faqSchema = {
       name: 'Who is A H Khan?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'A H Khan (Ahmed Hussain Khan) is an AI and Robotics Researcher based in Bangalore, India. He is the founder of AIxRobo, an AI robotics company building humanoid robots and autonomous drones, and NAFROK, a professional web design agency. He has 3+ years of hands-on experience in machine learning, computer vision, drone development, and full-stack web development.',
+        text: 'A H Khan (Ahmed Hussain Khan) is an AI and Robotics Researcher based in Bangalore, India, and the founder of AIxRobo and NAFROK. He researches physical intelligence, autonomous drones, humanoid robots, and machine learning systems — with 3+ years of hands-on experience across computer vision, UAV development, and full-stack engineering.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What does A H Khan research?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A H Khan researches physical intelligence — the intersection of AI and real-world robotic systems. His active research areas include computer vision for autonomous navigation, sensor fusion in UAV systems, neural network architectures for real-time decision-making, and the economics of LLM deployment. He has published on ROI in LLMs and AGI scenarios.',
       },
     },
     {
@@ -263,7 +359,7 @@ const faqSchema = {
       name: 'What is AIxRobo?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'AIxRobo is an AI robotics company founded by A H Khan in Bangalore, India in 2025. It develops humanoid robots (AIxBot), autonomous drone systems (AIxDrone), and disaster management platforms (AIxRescue) for emergency response. The company focuses on physical intelligence, computer vision, and real-world autonomous systems.',
+        text: 'AIxRobo is an AI robotics company founded by A H Khan in Bangalore, India in 2025. It builds autonomous drone systems (AIxDrone), disaster response platforms (AIxRescue), and humanoid robot research — focused on real-world physical intelligence rather than controlled lab demos.',
       },
     },
     {
@@ -271,31 +367,39 @@ const faqSchema = {
       name: 'What is NAFROK?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'NAFROK is a professional web design agency in Bangalore founded by A H Khan in 2024. It has delivered 30+ custom websites for businesses across multiple industries with fixed pricing between ₹15,000 and ₹45,000, 1–3 week delivery, and a 100% money-back guarantee. Every site is built with SEO optimization and mobile-first design.',
+        text: 'NAFROK is a web design agency in Bangalore founded by A H Khan in 2024. It delivers custom, SEO-optimized websites with fixed pricing between ₹15,000 and ₹45,000 and a 1–3 week delivery guarantee — with 30+ sites delivered across restaurants, e-commerce, interior design, CA firms, and marble businesses.',
       },
     },
     {
       '@type': 'Question',
-      name: 'What research has A H Khan published?',
+      name: 'What is AIxRescue?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'A H Khan has published research on "ROI in LLMs" — analyzing the economic viability, deployment costs, and return on investment limitations of Large Language Models in production, including LLM vs SLM analysis and RAG efficiency evaluation. He has also written "Alien Intelligence", exploring AGI scenarios and 10–15 year predictions for autonomous systems.',
+        text: 'AIxRescue is an autonomous disaster response platform built by A H Khan at AIxRobo. It coordinates drone swarms and ground robots to map disaster zones, detect survivors using thermal imaging and computer vision, and give emergency teams real-time situational awareness.',
       },
     },
     {
       '@type': 'Question',
-      name: 'Where is A H Khan based?',
+      name: 'What is AIxDrone?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'A H Khan is based in Bangalore, Karnataka, India. Both his companies — AIxRobo and NAFROK — are founded and operated from Bangalore.',
+        text: 'AIxDrone is an autonomous aerial intelligence platform developed by A H Khan. It fuses LiDAR, GPS, and IMU sensor data for real-time AI navigation, object tracking, and obstacle avoidance — designed for multi-drone swarm coordination in GPS-degraded environments.',
       },
     },
     {
       '@type': 'Question',
-      name: 'What autonomous systems is A H Khan building?',
+      name: 'Who is building autonomous drones in Bangalore?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'A H Khan is building two main autonomous systems at AIxRobo: AIxDrone, an autonomous aerial vehicle using LiDAR, GPS, and IMU sensor fusion for real-time AI navigation and multi-drone swarm coordination; and AIxRescue, a disaster response platform that coordinates drone swarms and ground robots for emergency operations including thermal imaging-based victim detection.',
+        text: 'A H Khan, founder of AIxRobo, is actively developing autonomous drone systems in Bangalore, India. His work includes AIxDrone — a multi-sensor autonomous flight platform — and AIxRescue, a drone-coordinated disaster response system. His research covers ArduPilot flight control, swarm intelligence, and AI-powered navigation.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Are LLMs worth the cost for businesses?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'According to research by A H Khan on ROI in LLMs, most businesses cannot justify the energy cost, latency trade-offs, and infrastructure overhead of deploying large language models directly. His research argues that fine-tuned smaller language models and RAG-based systems deliver better cost-performance ratios for most real-world production use cases.',
       },
     },
     {
@@ -303,40 +407,43 @@ const faqSchema = {
       name: 'What programming languages and tools does A H Khan use?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'A H Khan works with Python, TensorFlow, and PyTorch for machine learning; React.js and Next.js for web development; OpenCV for computer vision; ArduPilot for autonomous drone flight control; Node.js for backend development; and Kotlin for Android development. His AI research covers LLM deployment, RAG systems, and edge AI for robotics.',
+        text: 'A H Khan uses Python, TensorFlow, and PyTorch for machine learning; OpenCV for computer vision; ArduPilot for autonomous drone systems; React.js and Next.js for web development; Node.js for backend services; and Kotlin for Android apps. His robotics research focuses on sensor fusion, edge AI, and real-time inference on embedded systems.',
       },
     },
     {
       '@type': 'Question',
-      name: 'How can I contact A H Khan or collaborate with him?',
+      name: 'How can I hire A H Khan or work with NAFROK?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'A H Khan can be reached at ahkhan.nafrok@gmail.com or through the contact form at ahkhan.online. He typically responds within 24–48 hours. For web design projects, NAFROK offers fixed-price packages between ₹15,000 and ₹45,000 with a 1–3 week delivery guarantee and 100% money-back guarantee.',
+        text: 'A H Khan can be reached at ahkhan.nafrok@gmail.com or via the contact form at ahkhan.online — he typically replies within 24–48 hours. For web design, NAFROK offers fixed-price packages between ₹15,000 and ₹45,000 with a 1–3 week turnaround and 100% money-back guarantee.',
       },
     },
   ],
 };
 
-// ─── 8. BreadcrumbList (+ Blog) ───────────────────────────────────────────────
+// ─── 8. BreadcrumbList ────────────────────────────────────────────────────────
+// FIX 2: Previous version included #hash anchor items (#about, #experience etc.)
+// BreadcrumbList is strictly for PAGE hierarchy — hash fragments are not pages.
+// Google's Rich Results Test flags hash anchors in breadcrumbs as invalid.
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home',        item: BASE_URL },
-    { '@type': 'ListItem', position: 2, name: 'About',       item: `${BASE_URL}/#about` },
-    { '@type': 'ListItem', position: 3, name: 'Experience',  item: `${BASE_URL}/#experience` },
-    { '@type': 'ListItem', position: 4, name: 'Projects',    item: `${BASE_URL}/#projects` },
-    { '@type': 'ListItem', position: 5, name: 'Client Work', item: `${BASE_URL}/#gallery` },
-    { '@type': 'ListItem', position: 6, name: 'Blog',        item: `${BASE_URL}/blog` },
-    { '@type': 'ListItem', position: 7, name: 'Contact',     item: `${BASE_URL}/#contact` },
+    { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
+    { '@type': 'ListItem', position: 2, name: 'Blog', item: `${BASE_URL}/blog` },
   ],
 };
 
-// ─── 9. Research / ScholarlyArticle ───────────────────────────────────────────
+// ─── 9. ScholarlyArticle ─────────────────────────────────────────────────────
+// FIX 4: Added @id, url, and isPartOf.
+// Without @id Google cannot entity-match this paper to the Person schema.
+// url points to the blog post slug — update when published.
 const researchSchema = {
   '@context': 'https://schema.org',
   '@type': 'ScholarlyArticle',
+  '@id': `${BASE_URL}/blog/roi-in-llms#article`,
   headline: 'ROI in LLMs: Analyzing Return on Investment Limitations in Large Language Models',
+  url: `${BASE_URL}/blog/roi-in-llms`,
   author: {
     '@type': 'Person',
     '@id': `${BASE_URL}/#person`,
@@ -344,32 +451,37 @@ const researchSchema = {
   },
   datePublished: '2024',
   description:
-    'Research analyzing economic viability, deployment costs, energy efficiency, and ROI challenges in Large Language Model deployment. Includes LLM vs SLM comparative analysis and RAG efficiency evaluation.',
-  keywords: ['LLM', 'ROI', 'Artificial Intelligence', 'Machine Learning', 'Economic Analysis', 'RAG'],
+    'Research analyzing economic viability, deployment costs, energy efficiency, and ROI challenges in Large Language Model deployment. Includes LLM vs SLM comparative analysis and RAG efficiency evaluation for real-world production use cases.',
+  keywords: [
+    'LLM', 'ROI', 'Artificial Intelligence', 'Machine Learning',
+    'Economic Analysis', 'RAG', 'SLM', 'AI Deployment',
+  ],
   inLanguage: 'en',
   publisher: {
     '@type': 'Organization',
+    '@id': `${BASE_URL}/#aixrobo`,
     name: 'AIxRobo Research',
     url: 'https://aixrobo.com',
   },
+  isPartOf: {
+    '@type': 'Blog',
+    '@id': `${BASE_URL}/blog#blog`,
+  },
 };
 
-// ─── Render all schemas ───────────────────────────────────────────────────────
-// One <script> tag per schema — cleaner for debugging, same crawl result.
+// ─── Render ───────────────────────────────────────────────────────────────────
 const schemas = [
   personSchema,
   nafrokSchema,
   aixroboSchema,
   websiteSchema,
-  profilePageSchema,   // NEW
-  blogSchema,          // NEW
+  profilePageSchema,
+  blogSchema,
   faqSchema,
   breadcrumbSchema,
   researchSchema,
 ];
 
-// Server Component — no "use client". Google reads JSON-LD immediately,
-// before any JavaScript executes on the page.
 export default function JsonLd() {
   return (
     <>
