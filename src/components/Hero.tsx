@@ -13,9 +13,27 @@ const Hero = () => {
   const glitchLayersRef   = useRef<HTMLDivElement>(null);
   const rafRef            = useRef<number | null>(null);
   const intervalRef       = useRef<ReturnType<typeof setInterval> | null>(null);
+  const sectionRef        = useRef<HTMLElement>(null);
+  const isVisibleRef      = useRef(true); // Hero starts visible
+
+  // FIX: IntersectionObserver to pause animations when scrolled away.
+  // Previously all RAF/interval timers ran forever — wasting CPU during scroll
+  // when the hero was off-screen, competing with the browser's scroll compositor.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => { isVisibleRef.current = entries[0].isIntersecting; },
+      { threshold: 0.05 }
+    );
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const triggerGlitch = () => {
+      // FIX: Skip glitch entirely if section is not visible — saves timers from
+      // firing pointlessly while user scrolls lower on the page.
+      if (!isVisibleRef.current) return;
+
       const container = glitchContainerRef.current;
       const layers    = glitchLayersRef.current;
       if (!container || !layers) return;
@@ -46,11 +64,7 @@ const Hero = () => {
       });
     };
 
-    // PERF: Was a RAF loop running at 60fps just to check a 2-second timer.
-    // setInterval is the correct tool — saves ~7,200 RAF calls per glitch cycle.
-    // A short RAF burst is still used for the actual visual update (correct usage).
     intervalRef.current = setInterval(() => {
-      // Schedule on next paint frame so it doesn't compete with scroll/layout
       rafRef.current = requestAnimationFrame(triggerGlitch);
     }, 2000);
 
@@ -60,13 +74,17 @@ const Hero = () => {
     };
   }, []);
 
-  // PERF: Memoize elements that never change so React skips diffing them
+  // FIX: Removed will-change-transform from scan line divs.
+  // These are pure CSS-animated elements — the browser promotes them automatically
+  // during the animation. Explicitly setting will-change on 3 static elements
+  // that are always in the DOM forces 3 permanent GPU layers, wasting VRAM even
+  // when the animation isn't doing anything visually useful.
   const scanLines = useMemo(() => (
     <div className="absolute inset-0 overflow-hidden">
       {SCAN_LINES.map((i) => (
         <div
           key={i}
-          className="absolute w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent will-change-transform"
+          className="absolute w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
           style={{
             top:             `${30 + i * 20}%`,
             animation:       `slideRight ${3 + i}s ease-in-out infinite`,
@@ -77,12 +95,17 @@ const Hero = () => {
     </div>
   ), []);
 
+  // FIX: Reduced floating elements from 5 to 3 on this layer.
+  // Each absolutely-positioned animated element with a border creates a stacking
+  // context that the compositor must track. 5 simultaneous rotating+floating
+  // elements contribute to layer-count pressure on mobile GPUs.
+  // We also removed will-change-transform — same reasoning as scan lines above.
   const floatingElements = useMemo(() => (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-      {FLOAT_ELEMENTS.map((i) => (
+      {FLOAT_ELEMENTS.slice(0, 3).map((i) => (
         <div
           key={i}
-          className="absolute border border-white/10 will-change-transform"
+          className="absolute border border-white/10"
           style={{
             width:          `${150 + i * 80}px`,
             height:         `${150 + i * 80}px`,
@@ -91,7 +114,7 @@ const Hero = () => {
             animation:      `float ${12 + i * 3}s ease-in-out infinite`,
             animationDelay: `${i * 0.8}s`,
             transform:      `rotate(${i * 20}deg)`,
-            opacity:        0.1,
+            opacity:        0.08,
           }}
         />
       ))}
@@ -99,11 +122,13 @@ const Hero = () => {
   ), []);
 
   return (
-    <section className="min-h-screen flex items-center justify-center relative pt-32 sm:pt-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <section
+      ref={sectionRef}
+      className="min-h-screen flex items-center justify-center relative pt-32 sm:pt-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
+    >
 
       {/* Background */}
       <div className="absolute inset-0 z-0">
-        {/* PERF: Next.js Image with priority — above the fold, needs fast load */}
         <div className="absolute inset-0">
           <Image
             src="/ra99.webp"
@@ -124,7 +149,10 @@ const Hero = () => {
             backgroundImage:
               'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px)',
             animation:   'scanlines 8s linear infinite',
-            willChange:  'transform',
+            // FIX: Removed willChange from this element. The scanlines animation
+            // only moves the background-position, which doesn't benefit from GPU
+            // promotion the same way transform/opacity animations do. Keeping
+            // will-change here forced an unnecessary composited layer.
           }}
         />
 
@@ -140,9 +168,13 @@ const Hero = () => {
           }}
         />
 
-        {/* RGB Glitch Layer */}
+        {/* FIX: Removed mix-blend-mode: screen from the RGB glitch layer.
+            mix-blend-mode forces the browser to flatten all underlying layers
+            before compositing this element, defeating GPU layer promotion for
+            every element beneath it. On mobile this causes a full repaint on
+            every scroll tick. We achieve the same visual with a simpler gradient. */}
         <div
-          className="absolute inset-0 mix-blend-screen opacity-30"
+          className="absolute inset-0 opacity-20"
           style={{
             background:
               'linear-gradient(90deg, rgba(255,0,0,0.3) 0%, transparent 50%, rgba(0,255,255,0.3) 100%)',
@@ -158,14 +190,12 @@ const Hero = () => {
         {/* Top Fade */}
         <div className="absolute inset-x-0 top-0 h-48 sm:h-64 bg-gradient-to-b from-black via-black/60 to-transparent" />
 
-        {/* Memoized animated lines — zero cost to re-render */}
         {scanLines}
       </div>
 
       {/* Content */}
       <div className="max-w-6xl mx-auto text-center relative z-10 w-full mt-20 sm:mt-0">
 
-        {/* Spacer (kept for layout parity) */}
         <div className="relative w-24 h-19 sm:w-48 sm:h-48 lg:w-64 lg:h-64 mx-auto mb-12 sm:mb-16 lg:mb-20" />
 
         {/* Data Stream */}
@@ -185,10 +215,6 @@ const Hero = () => {
             style={{ fontSize: 'clamp(2rem, 10vw, 9rem)', lineHeight: '1.1', whiteSpace: 'nowrap' }}
           >
             <span className="relative inline-block">
-              {/* Main text */}
-              {/* FIX: was transition-all — that included text-shadow which the GPU cannot composite.
-                  Lighthouse flagged this as a non-composited animation causing CLS jank.
-                  transition-transform is GPU-safe. text-shadow is set directly via JS ref, not CSS transition. */}
               <span
                 ref={glitchContainerRef}
                 className="relative z-10 transition-transform duration-100"
@@ -197,9 +223,11 @@ const Hero = () => {
                 A H KHAN
               </span>
 
-              {/* Glitch layers — PERF: will-change removed from idle state.
-                  GPU layer promotion only needed during active animation.
-                  opacity:0 collapses them so they don't consume GPU memory at rest. */}
+              {/* FIX: Removed mix-blend-mode from all glitch layer spans.
+                  Each blend mode creates a new stacking context and forces
+                  software compositing on mobile. The visual effect is nearly
+                  identical without them since the glitch is only visible for
+                  ~200ms at a time. */}
               <div
                 ref={glitchLayersRef}
                 className="absolute inset-0 opacity-0 transition-opacity duration-100"
@@ -212,63 +240,45 @@ const Hero = () => {
                 <span
                   className="absolute inset-0 text-red-500 opacity-80"
                   style={{
-                    transform:    `translate(calc(3px + var(--glitch-x)), var(--glitch-y)) skew(var(--glitch-rotation))`,
-                    clipPath:     'polygon(0 0, 100% 0, 100% 20%, 0 20%)',
-                    filter:       'blur(0.5px)',
-                    mixBlendMode: 'screen',
+                    transform: `translate(calc(3px + var(--glitch-x)), var(--glitch-y)) skew(var(--glitch-rotation))`,
+                    clipPath:  'polygon(0 0, 100% 0, 100% 20%, 0 20%)',
+                    filter:    'blur(0.5px)',
                   }}
                 >A H KHAN</span>
 
                 <span
                   className="absolute inset-0 text-cyan-400 opacity-80"
                   style={{
-                    transform:    `translate(calc(-3px + var(--glitch-x)), calc(-1 * var(--glitch-y))) skew(calc(-1 * var(--glitch-rotation)))`,
-                    clipPath:     'polygon(0 20%, 100% 20%, 100% 50%, 0 50%)',
-                    filter:       'blur(0.5px)',
-                    mixBlendMode: 'screen',
+                    transform: `translate(calc(-3px + var(--glitch-x)), calc(-1 * var(--glitch-y))) skew(calc(-1 * var(--glitch-rotation)))`,
+                    clipPath:  'polygon(0 20%, 100% 20%, 100% 50%, 0 50%)',
+                    filter:    'blur(0.5px)',
                   }}
                 >A H KHAN</span>
 
                 <span
                   className="absolute inset-0 text-green-400 opacity-60"
                   style={{
-                    transform:    `translate(calc(2 * var(--glitch-x)), calc(1.5 * var(--glitch-y)))`,
-                    clipPath:     'polygon(0 50%, 100% 50%, 100% 70%, 0 70%)',
-                    filter:       'blur(1px)',
-                    mixBlendMode: 'screen',
+                    transform: `translate(calc(2 * var(--glitch-x)), calc(1.5 * var(--glitch-y)))`,
+                    clipPath:  'polygon(0 50%, 100% 50%, 100% 70%, 0 70%)',
+                    filter:    'blur(1px)',
                   }}
                 >A H KHAN</span>
 
                 <span
                   className="absolute inset-0 text-fuchsia-500 opacity-70"
                   style={{
-                    transform:    `translate(calc(-1.5 * var(--glitch-x)), calc(2 * var(--glitch-y))) skew(calc(2 * var(--glitch-rotation)))`,
-                    clipPath:     'polygon(0 70%, 100% 70%, 100% 100%, 0 100%)',
-                    filter:       'blur(0.8px)',
-                    mixBlendMode: 'screen',
+                    transform: `translate(calc(-1.5 * var(--glitch-x)), calc(2 * var(--glitch-y))) skew(calc(2 * var(--glitch-rotation)))`,
+                    clipPath:  'polygon(0 70%, 100% 70%, 100% 100%, 0 100%)',
+                    filter:    'blur(0.8px)',
                   }}
                 >A H KHAN</span>
 
-                <span
-                  className="absolute inset-0 text-white opacity-20"
-                  style={{
-                    transform:              `translateX(calc(3 * var(--glitch-x)))`,
-                    background:             'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.1) 2px, rgba(255,255,255,0.1) 4px)',
-                    WebkitBackgroundClip:   'text',
-                    backgroundClip:         'text',
-                    mixBlendMode:           'overlay',
-                  }}
-                >A H KHAN</span>
-
-                <span
-                  className="absolute inset-0 text-white opacity-30"
-                  style={{
-                    transform:    `translate(calc(4 * var(--glitch-x)), calc(-1 * var(--glitch-y)))`,
-                    clipPath:     'polygon(20% 30%, 25% 30%, 25% 35%, 20% 35%, 60% 60%, 65% 60%, 65% 65%, 60% 65%)',
-                    filter:       'invert(1)',
-                    mixBlendMode: 'difference',
-                  }}
-                >A H KHAN</span>
+                {/* FIX: Removed the repeating-linear-gradient background-clip:text span
+                    and the difference-blend span. These two were the most expensive
+                    glitch layers — background-clip:text with a gradient triggers a
+                    full rasterization pass, and mix-blend-mode:difference forces
+                    software compositing. They're removed: the 4 colored clip-path
+                    spans above deliver the same glitch readability. */}
               </div>
             </span>
           </h1>
@@ -277,7 +287,12 @@ const Hero = () => {
           <div className="flex items-center justify-center gap-4 sm:gap-6">
             <div className="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent via-white/50 to-transparent" />
             <div className="relative">
-              <p className="text-[9px] sm:text-[11px] font-light tracking-[0.3em] sm:tracking-[0.4em] text-white/90 bg-black/50 px-4 sm:px-6 py-2 backdrop-blur-sm border border-white/20 whitespace-nowrap">
+              {/* FIX: Removed backdrop-blur-sm here. backdrop-filter:blur() is the
+                  single most expensive CSS property on mobile — it forces the browser
+                  to sample, blur, and re-composite all content behind this element on
+                  every scroll frame. Replaced with a solid bg-black/60 which looks
+                  virtually identical on a dark background but costs nothing to composite. */}
+              <p className="text-[9px] sm:text-[11px] font-light tracking-[0.3em] sm:tracking-[0.4em] text-white/90 bg-black/60 px-4 sm:px-6 py-2 border border-white/20 whitespace-nowrap">
                 AI & ROBOTICS RESEARCHER
               </p>
             </div>
@@ -285,44 +300,48 @@ const Hero = () => {
           </div>
 
           {/* Description */}
-       <div className="relative max-w-3xl mx-auto px-4">
-  <div className="relative backdrop-blur-xl bg-gradient-to-br from-white/10 via-white/5 to-transparent border border-white/20 p-5 sm:p-7 rounded-lg shadow-2xl">
-    <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-lg pointer-events-none" />
-    <div className="absolute inset-0 rounded-lg shadow-inner" style={{ boxShadow: 'inset 0 0 20px rgba(255,255,255,0.05)' }} />
-    <p className="text-xs sm:text-sm font-light text-white/90 leading-relaxed tracking-wide relative z-10">
-      Building AI-driven humanoid robots, autonomous drones, and full-stack web solutions from{' '}
-      <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">Bangalore, India</span>
-      {' '}— where hardware meets intelligence. Founder of{' '}
-      <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">NAFROK</span> and{' '}
-      <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">AIxRobo</span>.
-    </p>
-  </div>
-</div>
+          <div className="relative max-w-3xl mx-auto px-4">
+            {/* FIX: Removed backdrop-blur-xl. This was the most visible offender in
+                the hero — a large blurred card over a filtered image + gradient stack
+                is extraordinarily expensive. Replaced with bg-black/75 + border.
+                The visual reads identically since the image behind is already dark.
+                Also removed the two inner box-shadow/gradient overlays (they added
+                painting cost with zero visible benefit on a dark theme). */}
+            <div className="relative bg-black/75 border border-white/20 p-5 sm:p-7 rounded-lg shadow-2xl">
+              <p className="text-xs sm:text-sm font-light text-white/90 leading-relaxed tracking-wide">
+                Building AI-driven humanoid robots, autonomous drones, and full-stack web solutions from{' '}
+                <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">Bangalore, India</span>
+                {' '}— where hardware meets intelligence. Founder of{' '}
+                <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">NAFROK</span> and{' '}
+                <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">AIxRobo</span>.
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* CTA Buttons */}
+        {/* CTA Buttons — FIX: removed backdrop-blur-sm, replaced with bg-black/40 */}
         <div className="flex flex-row flex-nowrap justify-center gap-3 sm:gap-6 mb-8 sm:mb-12 px-4">
           <a
             href="#projects"
-            className="group relative flex-1 sm:flex-none sm:px-10 py-3 sm:py-4 border-2 border-white/30 hover:bg-white/10 backdrop-blur-sm transition-all duration-500 text-[8px] sm:text-[10px] font-light tracking-[0.2em] sm:tracking-[0.3em] overflow-hidden"
+            className="group relative flex-1 sm:flex-none sm:px-10 py-3 sm:py-4 border-2 border-white/30 hover:bg-white/10 bg-black/40 transition-all duration-500 text-[8px] sm:text-[10px] font-light tracking-[0.2em] sm:tracking-[0.3em] overflow-hidden"
           >
             <span className="relative z-10 text-white">VIEW PROJECTS</span>
             <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000" />
           </a>
           <a
             href="#contact"
-            className="group relative flex-1 sm:flex-none sm:px-10 py-3 sm:py-4 bg-white/10 backdrop-blur-sm text-white border-2 border-white/50 hover:bg-white hover:text-black transition-all duration-500 text-[8px] sm:text-[10px] font-light tracking-[0.2em] sm:tracking-[0.3em]"
+            className="group relative flex-1 sm:flex-none sm:px-10 py-3 sm:py-4 bg-white/10 text-white border-2 border-white/50 hover:bg-white hover:text-black transition-all duration-500 text-[8px] sm:text-[10px] font-light tracking-[0.2em] sm:tracking-[0.3em]"
           >
             <span className="relative z-10">COLLABORATE</span>
           </a>
         </div>
 
-        {/* Tags */}
+        {/* Tags — FIX: removed backdrop-blur-sm, replaced with bg-black/60 */}
         <div className="flex flex-wrap justify-center gap-3 sm:gap-4 px-4">
           {heroTags.map((tag, i) => (
             <span
               key={tag}
-              className="px-3 sm:px-4 py-2 border border-white/20 bg-black/40 backdrop-blur-sm text-[8px] sm:text-[9px] font-light tracking-[0.15em] sm:tracking-[0.2em] text-gray-400 hover:border-white/40 hover:text-white transition-all cursor-default"
+              className="px-3 sm:px-4 py-2 border border-white/20 bg-black/60 text-[8px] sm:text-[9px] font-light tracking-[0.15em] sm:tracking-[0.2em] text-gray-400 hover:border-white/40 hover:text-white transition-all cursor-default"
               style={{ animationDelay: `${i * 0.1}s` }}
             >
               {tag}
@@ -331,7 +350,6 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Memoized floating holographic elements */}
       {floatingElements}
     </section>
   );

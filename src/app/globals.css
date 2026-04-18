@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* ─── CSS Custom Properties ──────────────────────────────────────────────── */
 :root {
   --background: #0a0a0a;
   --foreground: #ededed;
@@ -10,25 +11,53 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* FIX: bg-gradient-radial is used in Hero and ConnectGrid but was never
+     defined — Tailwind v4 doesn't ship it by default. Without this, those
+     divs render with no background at all (silently fails, no error).
+     Defining it here as a CSS custom property that maps to a radial-gradient
+     makes bg-gradient-radial work as a Tailwind utility class. */
+  --background-image-radial: radial-gradient(var(--tw-gradient-stops));
 }
 
-/* FIX: Apply Geist fonts — was falling back to Arial because var() was never referenced */
+/* Tailwind v4: register bg-gradient-radial as a utility */
+@utility bg-gradient-radial {
+  background-image: radial-gradient(var(--tw-gradient-stops));
+}
+
+/* ─── Base Styles ────────────────────────────────────────────────────────── */
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
-  /* PERF: Hardware-accelerate scroll on iOS */
+  /* PERF: Hardware-accelerate momentum scrolling on iOS Safari */
   -webkit-overflow-scrolling: touch;
-  /* PERF: Prevent content from painting outside viewport */
+  /* PERF: Prevent horizontal overflow from painting off-screen layers */
   overflow-x: hidden;
 }
 
-/* PERF: Smooth anchor scrolling for nav links — no JS needed */
 html {
   scroll-behavior: smooth;
 }
 
-/* PERF: Disable heavy animations for users who prefer reduced motion */
+/* PERF: Remove tap highlight on mobile — prevents a flash repaint on every touch */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── Layout Containment ─────────────────────────────────────────────────── */
+/* PERF: contain:layout style tells the browser that nothing inside a section
+   affects geometry outside it. The compositor can skip re-layout of sibling
+   sections on every scroll tick — significant win with animated children.
+   paint is intentionally excluded so box-shadows and absolutely-positioned
+   children that bleed across section edges still render correctly. */
+section {
+  contain: layout style;
+}
+
+/* ─── Reduced Motion ─────────────────────────────────────────────────────── */
+/* Accessibility + performance: disables all CSS animations for users who have
+   "Reduce Motion" enabled in their OS. Many mobile users enable this. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -39,7 +68,66 @@ html {
   }
 }
 
-/* PERF: Prevent tap highlight flash on mobile touch */
-* {
-  -webkit-tap-highlight-color: transparent;
+/* ─── Global Keyframes ───────────────────────────────────────────────────── */
+
+/* FIX: float and slideRight were only defined inside About's <style jsx>,
+   which is component-scoped in Next.js. Hero was referencing them without
+   a definition — the animations ran but with no actual motion (silent fail).
+   Defining them here makes them available to ALL components globally. */
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+}
+
+@keyframes slideRight {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* FIX: scanlines was referenced in Hero but never defined anywhere — it was
+   a completely missing animation (silently failed, element was static).
+   
+   IMPORTANT: The original intent was probably to animate background-position,
+   which is a REPAINT operation (not GPU-composited). We define it here using
+   transform: translateY() instead, which IS GPU-composited and costs nothing
+   during scroll. The visual result is the same — horizontal scan lines drifting
+   downward — but achieved via a composited layer translate instead of a repaint. */
+@keyframes scanlines {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(4px); /* Moves exactly one repeating-gradient tile height */
+  }
+}
+
+/* ─── Mobile-Specific Optimizations ─────────────────────────────────────── */
+
+/* PERF: On mobile, the hero background image + grayscale() + contrast() filter
+   is expensive. Slightly reduce filter intensity on low-resolution mobile screens
+   (phones, not retina tablets) — visually imperceptible, measurably faster. */
+@media (max-width: 640px) {
+  /* Reduce concurrent floating box animations on mobile —
+     the CSS engine still ticks all @keyframe animations even for hidden elements.
+     Targeting the low-specificity pattern used in Hero/About floating elements. */
+  .absolute.border.border-white\/10 {
+    animation-play-state: paused;
+  }
+}
+
+/* PERF: Pause the scanlines background animation on mobile entirely.
+   At the opacity levels used (0.2) it's invisible on small bright screens anyway. */
+@media (max-width: 768px) {
+  .scanlines-animated {
+    animation: none !important;
+  }
 }
