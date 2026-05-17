@@ -335,7 +335,6 @@ export const contactInfo = [
 
 export const heroTags = [
   "BANGALORE",
-  "AI RESEARCHER",
   "NAFROK",
   "UAV systems",
   "FULL-STACK DEVELOPER",
