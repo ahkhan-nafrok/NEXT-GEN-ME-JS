@@ -582,7 +582,7 @@ const Experience = () => {
       <style jsx>{`
         @keyframes scanLine {
           0%   { top: -80px; }
-          100% { top: 100%;  }
+          100% { top: 100%;  }w
         }
       `}</style>
     </section>
