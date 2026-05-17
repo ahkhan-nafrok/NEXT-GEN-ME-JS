@@ -292,9 +292,9 @@ const Hero = () => {
                   to sample, blur, and re-composite all content behind this element on
                   every scroll frame. Replaced with a solid bg-black/60 which looks
                   virtually identical on a dark background but costs nothing to composite. */}
-              <p className="text-[9px] sm:text-[11px] font-light tracking-[0.3em] sm:tracking-[0.4em] text-white/90 bg-black/60 px-4 sm:px-6 py-2 border border-white/20 whitespace-nowrap">
-                AI & ROBOTICS RESEARCHER
-              </p>
+            <p className="text-[9px] sm:text-[11px] font-light tracking-[0.3em] sm:tracking-[0.4em] text-white/90 bg-black/60 px-4 sm:px-6 py-2 border border-white/20 whitespace-nowrap">
+  FULL-STACK DEVELOPER · AI & UAV ENTHUSIAST
+</p>
             </div>
             <div className="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent via-white/50 to-transparent" />
           </div>
@@ -308,11 +308,11 @@ const Hero = () => {
                 Also removed the two inner box-shadow/gradient overlays (they added
                 painting cost with zero visible benefit on a dark theme). */}
             <div className="relative bg-black/75 border border-white/20 p-5 sm:p-7 rounded-lg shadow-2xl">
-              <p className="text-xs sm:text-sm font-light text-white/90 leading-relaxed tracking-wide">
-                Building AI-driven humanoid robots, autonomous drones, and full-stack web solutions from{' '}
-                <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">Bangalore, India</span>
-                {' '}— where hardware meets intelligence. Founder of{' '}
-                <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">NAFROK</span> and{' '}
+           <p className="text-xs sm:text-sm font-light text-white/90 leading-relaxed tracking-wide">
+  Building modern web and mobile experiences while exploring AI, UAV systems,
+  and autonomous technologies through software and real-world experimentation.
+  <br />
+           <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">NAFROK</span> and{' '}
                 <span className="text-white font-normal drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">AIxRobo</span>.
               </p>
             </div>
