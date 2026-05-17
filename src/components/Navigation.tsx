@@ -12,10 +12,8 @@ type NavItem = { label: string; href: string };
 // All section links use /#section so they work from any page without a full reload.
 const navItems: NavItem[] = [
   { label: 'ABOUT',      href: '/#about' },
-  { label: 'EXPERIENCE', href: '/#experience' },
-  { label: 'EDUCATION',  href: '/#education' },
   { label: 'PROJECTS',   href: '/#projects' },
-  { label: 'GALLERY',    href: '/#gallery' },
+  { label: 'CLIENTS',    href: '/#gallery' },
   { label: 'BLOG',       href: '/blog' },
   { label: 'CONTACT',    href: '/#contact' },
 ];
