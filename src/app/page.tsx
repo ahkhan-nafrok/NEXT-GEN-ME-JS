@@ -13,12 +13,7 @@ const ConnectGrid = dynamic(() => import('@/components/ConnectGrid'), {
 const About = dynamic(() => import('@/components/About'), {
   loading: () => <div className="h-screen" />,
 });
-
-const Experience = dynamic(() => import('@/components/Experience'), {
-  loading: () => <div className="h-screen" />,
-});
-
-const Education = dynamic(() => import('@/components/Education'), {
+const TechStack = dynamic(() => import('@/components/TechStack'), {
   loading: () => <div className="h-screen" />,
 });
 
@@ -53,8 +48,7 @@ export default function Portfolio() {
       {/* Below the fold sections - Lazy loaded */}
       <ConnectGrid />
       <About />
-      <Experience />
-      <Education />
+      <TechStack />
       <Projects />
       <Gallery />
       <Contact />
