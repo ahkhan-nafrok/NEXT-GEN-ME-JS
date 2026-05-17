@@ -199,22 +199,25 @@ export const projects = [
 // Good alt text = descriptive, includes client name + service type + NAFROK credit.
 // This directly impacts how Google Images indexes your portfolio screenshots.
 
+// Replace the `clients` array in your @/data/portfolio.ts with this.
+// Search for: TODO — replace with actual URL / image path before deploying.
+
 export const clients = [
   {
-    name: "NAFROK",
-    type: "Professional Web Design Agency",
-    url: "https://www.nafrok.com",
-    img: "/nafrok.webp",
-    altText:
-      "NAFROK professional web design agency website — founded by A H Khan in Bangalore, India",
-  },
-  {
-    name: "SLATE BOOKS",
+    name: "Slate Books",
     type: "E-commerce Store",
     url: "https://www.slatebooks.in/",
     img: "/GTA.webp",
     altText:
       "Slate Books e-commerce website — online bookstore designed and developed by NAFROK, Bangalore",
+  },
+  {
+    name: "Gopal Pet Shop",
+    type: "Pet Shop E-commerce · 200+ Products",
+    url: "https://www.gopalpetshop.com/", // TODO: replace with actual URL
+    img: "/gopalpetshop.webp",                      // TODO: add image to /public/clients/gopal.webp
+    altText:
+      "Gopal Pet Shop e-commerce website — 200+ products, 300 monthly orders, 1000+ visitors, designed by NAFROK, Bangalore",
   },
   {
     name: "Computer Builder",
@@ -225,12 +228,28 @@ export const clients = [
       "Computer Builder online store — custom PC and hardware website designed by NAFROK, Bangalore",
   },
   {
+    name: "BNB Enterprises",
+    type: "Marbles & Granites · 100+ Catalog",
+    url: "https://bnbentglobal.com/",   // TODO: replace with actual URL
+    img: "/bnb.webp",                         // TODO: add image to /public/clients/bnb.webp
+    altText:
+      "BNB Enterprises website — marbles and granites e-commerce with 100+ catalog, designed by NAFROK, Bangalore",
+  },
+  {
     name: "Aizaz Marble",
     type: "Granite & Marble E-commerce",
     url: "https://www.aizazmarbles.in/",
     img: "/aizaz.webp",
     altText:
       "Aizaz Marble Traders e-commerce website — granite and marble business website designed by NAFROK",
+  },
+  {
+    name: "MSP International",
+    type: "Marbles & Home Mandirs",
+    url: "https://msp-marbles.vercel.app/",   // TODO: replace with actual URL
+    img: "/msp-stone.webp",                         // TODO: add image to /public/clients/msp.webp
+    altText:
+      "MSP International website — marbles and home mandirs business website designed by NAFROK, Bangalore",
   },
   {
     name: "Stanwyck Interior",
@@ -241,20 +260,12 @@ export const clients = [
       "Stanwyck Interior Design portfolio website — premium interior design site designed by NAFROK, Bangalore",
   },
   {
-    name: "FoundersHub",
+    name: "Founders Cube",
     type: "Chartered Accountancy Firm",
     url: "https://tal-1.vercel.app/",
-    img: "/clients/foundershub.png",
+    img: "/founders-min.webp",
     altText:
-      "FoundersHub CA firm website — chartered accountancy professional services site designed by NAFROK",
-  },
-  {
-    name: "AIxRobo",
-    type: "AI & Robotics Company",
-    url: "https://aixrobo.com/",
-    img: "/aixrobo.webp",
-    altText:
-      "AIxRobo website — AI and robotics company founded by A H Khan in Bangalore, developing humanoid robots and autonomous drones",
+      "Founders Cube CA firm website — chartered accountancy professional services site designed by NAFROK",
   },
   {
     name: "Bao Bangalore",
@@ -324,9 +335,9 @@ export const contactInfo = [
 
 export const heroTags = [
   "BANGALORE",
-  "AI RESEARCH",
-  "ROBOTICS",
+  "AI RESEARCHER",
   "NAFROK",
+  "UAV systems",
+  "FULL-STACK DEVELOPER",
   "AIXROBO",
-  "MACHINE LEARNING",
 ];
