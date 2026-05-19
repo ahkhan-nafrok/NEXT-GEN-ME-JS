@@ -23,7 +23,7 @@ const companies = [
     ],
   },
   {
-    role:    'FOUNDED & LEAD',
+    role:    'FOUNDED & LEADING',
     name:    'AIxROBO',
     tag:     'AI · ROBOTICS',
     desc:    'Research lab focused on autonomous systems, humanoid robotics, and applied machine learning.',
