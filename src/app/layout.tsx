@@ -96,7 +96,7 @@ export const metadata: Metadata = {
       "AI & Robotics Researcher from Bangalore building autonomous drones, humanoid robots, and machine learning systems. Founder of NAFROK web design agency and AIxRobo.",
     images: [
       {
-        url: "/a-h-khan.webp",
+        url: "/ahkhan-undercover.webp",
         width: 1200,
         height: 630,
         alt: "A H Khan — AI & Robotics Researcher, Founder of NAFROK and AIxRobo, Bangalore India",
@@ -115,7 +115,7 @@ export const metadata: Metadata = {
     title: "A H Khan — AI & Robotics Researcher | NAFROK & AIxRobo Founder",
     description:
       "AI & Robotics Researcher from Bangalore. Building autonomous drones, humanoid robots, and ML systems. Founder of NAFROK and AIxRobo.",
-    images: ["/a-h-khan.webp"],
+    images: ["/ahkhan-undercover.webp"],
     creator: "@AHMEDAlp15",
     site: "@AHMEDAlp15",
   },
@@ -187,13 +187,12 @@ export default function RootLayout({
           which is the single biggest LCP improvement for this site type.
           fetchpriority="high" gives it the same network priority as the document.
         */}
-        <link
-          rel="preload"
-          as="image"
-          href="/ra99.webp"
-          // @ts-ignore — fetchPriority is valid HTML but TS types lag behind spec
-          fetchpriority="high"
-        />
+      <link
+  rel="preload"
+  as="image"
+  href="/ahkhan-undercover.webp"
+  fetchPriority="high"  
+/>
 
         {/*
           Sitemap discovery links.
