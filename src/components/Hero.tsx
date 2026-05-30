@@ -147,7 +147,7 @@ const Hero = () => {
       <div className="absolute inset-0 z-0">
 
         <Image
-          src="/ra99.webp"
+          src="/ahkhan-undercover.webp"
           alt="A H Khan"
           fill
           priority
