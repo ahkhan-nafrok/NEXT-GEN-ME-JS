@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import JsonLd from "@/components/JsonLd";
+import { SITE_URL, SITE, absoluteUrl } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,24 +19,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  // ─── Base URL ────────────────────────────────────────────────────────────
-  // CRITICAL: Without this, Next.js cannot resolve relative image paths for
-  // OG tags, Twitter cards, or canonical URLs. All social previews were broken
-  // without this on the previous build.
-  metadataBase: new URL("https://www.ahkhan.online"),
+  // Resolves all relative image/canonical paths. Driven by SITE_URL.
+  metadataBase: new URL(SITE_URL),
 
-  // ─── Title ───────────────────────────────────────────────────────────────
   title: {
     default: "A H Khan — AI & Robotics Researcher | Founder of NAFROK & AIxRobo",
     template: "%s | A H Khan",
   },
 
-  // ─── Description ─────────────────────────────────────────────────────────
-  // Under 160 characters. Written to answer "who is this person and why click".
   description:
     "A H Khan (Ahmed Hussain Khan) — AI & Robotics Researcher in Bangalore, India. Founder of AIxRobo (autonomous drones & humanoid robots) and NAFROK (professional web design agency). 3+ years in ML, computer vision, and UAV systems.",
 
-  // ─── Keywords ────────────────────────────────────────────────────────────
   keywords: [
     "A H Khan",
     "Ahmed Hussain Khan",
@@ -54,14 +48,10 @@ export const metadata: Metadata = {
     "web design agency Bangalore",
   ],
 
-  // ─── Authorship ──────────────────────────────────────────────────────────
-  authors: [{ name: "A H Khan", url: "https://www.ahkhan.online" }],
-  creator: "A H Khan",
-  publisher: "A H Khan",
+  authors: [{ name: SITE.name, url: SITE_URL }],
+  creator: SITE.name,
+  publisher: SITE.name,
 
-  // ─── Robots ──────────────────────────────────────────────────────────────
-  // googleBot key generates a separate googlebot meta tag in addition to robots.
-  // max-image-preview:large unlocks full-size images in Google Discover.
   robots: {
     index: true,
     follow: true,
@@ -74,95 +64,71 @@ export const metadata: Metadata = {
     },
   },
 
-  // ─── Canonical ───────────────────────────────────────────────────────────
   alternates: {
-    canonical: "https://www.ahkhan.online",
+    canonical: SITE_URL,
   },
 
-  // ─── Favicons ────────────────────────────────────────────────────────────
-  // favicon.ico, icon0.svg, icon1.png, apple-icon.png are all placed in app/.
-  // Next.js detects these filenames automatically and generates the correct
-  // <link rel="icon"> and <link rel="apple-touch-icon"> tags — no manual
-  // icons block needed here. Do not add one or you'll get duplicate tags.
+  // Favicons: favicon.ico, icon0.svg, icon1.png, apple-icon.png in app/ are
+  // auto-detected by Next.js. Do not add an `icons` block here.
 
-  // ─── Open Graph ──────────────────────────────────────────────────────────
   openGraph: {
     type: "profile",
     locale: "en_US",
-    url: "https://www.ahkhan.online",
+    url: SITE_URL,
     siteName: "A H Khan Portfolio",
     title: "A H Khan — AI & Robotics Researcher | NAFROK & AIxRobo Founder",
     description:
       "AI & Robotics Researcher from Bangalore building autonomous drones, humanoid robots, and machine learning systems. Founder of NAFROK web design agency and AIxRobo.",
     images: [
       {
-        url: "/ahkhan-undercover.webp",
+        url: absoluteUrl("/ahkhan-undercover.webp"),
         width: 1200,
         height: 630,
         alt: "A H Khan — AI & Robotics Researcher, Founder of NAFROK and AIxRobo, Bangalore India",
         type: "image/webp",
       },
     ],
-    // profile:* fields — specific to og:type="profile"
     firstName: "Ahmed Hussain",
     lastName: "Khan",
     username: "ahkhan",
   },
 
-  // ─── Twitter / X ─────────────────────────────────────────────────────────
   twitter: {
     card: "summary_large_image",
     title: "A H Khan — AI & Robotics Researcher | NAFROK & AIxRobo Founder",
     description:
       "AI & Robotics Researcher from Bangalore. Building autonomous drones, humanoid robots, and ML systems. Founder of NAFROK and AIxRobo.",
-    images: ["/ahkhan-undercover.webp"],
-    creator: "@AHMEDAlp15",
-    site: "@AHMEDAlp15",
+    images: [absoluteUrl("/ahkhan-undercover.webp")],
+    creator: SITE.twitterHandle,
+    site: SITE.twitterHandle,
   },
 
-  // ─── Verification ────────────────────────────────────────────────────────
-  // Uncomment and paste your token from Google Search Console when ready.
-  // Go to Search Console → Settings → Ownership verification → HTML tag method.
- 
-  // },
+  category: "technology",
 
-  
-  // ─── Category ────────────────────────────────────────────────────────────
-category: "technology",
+  // TODO: replace with the token from Search Console for ahmedhussainkhan.me.
+  // The old token belongs to the ahkhan.online property and will not verify the new domain.
+  verification: {
+    google: "EHzku5Kk2ZrSXyxakDlc9VUE2a4trhmf0kWzJlpp8QE",
+  },
 
-verification: {
-  google: "EHzku5Kk2ZrSXyxakDlc9VUE2a4trhmf0kWzJlpp8QE",
-},
-
-  // ─── Other / Custom Meta Tags ────────────────────────────────────────────
-  // These render as <meta name="..." content="..."> tags.
-  // Covers everything from the old HTML site not expressible via typed fields above.
   other: {
-    // Geographic — helps local search and Google Maps entity matching
-    "geo.region":    "IN-KA",
+    "geo.region": "IN-KA",
     "geo.placename": "Bangalore, Karnataka, India",
-    "geo.position":  "12.9716;77.5946",
-    ICBM:            "12.9716, 77.5946",
+    "geo.position": "12.9716;77.5946",
+    ICBM: "12.9716, 77.5946",
 
-    // Authorship & legal
-    author:    "A H Khan (Ahmed Hussain Khan)",
+    author: "A H Khan (Ahmed Hussain Khan)",
     copyright: "© 2026 A H Khan — AIxRobo & NAFROK",
 
-    // Crawl hints
     "revisit-after": "7 days",
 
-    // Content classification — minor signals but consistent with old site
     classification: "AI Research, Robotics Engineering, Web Design, Technology",
-    category:       "Artificial Intelligence, Robotics, Machine Learning, Web Development",
-    subject:        "AI Researcher, Robotics Researcher & Web Design Agency Founder Portfolio",
-    rating:         "General",
-    distribution:   "Global",
-    language:       "English",
-
-    // Language declaration
+    category: "Artificial Intelligence, Robotics, Machine Learning, Web Development",
+    subject: "AI Researcher, Robotics Researcher & Web Design Agency Founder Portfolio",
+    rating: "General",
+    distribution: "Global",
+    language: "English",
     "content-language": "en-US",
-
-    // Bing crawler directive — separate from the robots meta tag
     bingbot: "index, follow",
   },
 };
@@ -181,33 +147,19 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/*
-          Preload the above-fold hero image.
-          The browser preload scanner picks this up before React hydrates,
-          which is the single biggest LCP improvement for this site type.
-          fetchpriority="high" gives it the same network priority as the document.
-        */}
-      <link
-  rel="preload"
-  as="image"
-  href="/ahkhan-undercover.webp"
-  fetchPriority="high"  
-/>
+        {/* Preload the above-fold hero image for LCP. */}
+        <link
+          rel="preload"
+          as="image"
+          href="/ahkhan-undercover.webp"
+          fetchPriority="high"
+        />
 
-        {/*
-          Sitemap discovery links.
-          Next.js sitemap.ts auto-generates /sitemap.xml but does NOT add a
-          <link rel="sitemap"> tag to <head> automatically. Adding it manually
-          here ensures crawlers find both sitemaps without relying on Search
-          Console submission alone.
-        */}
+        {/* Sitemap discovery. */}
         <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
         <link rel="sitemap" type="application/xml" href="/image-sitemap.xml" />
 
-        {/*
-          JSON-LD structured data — server-rendered so Google reads it
-          immediately without executing any JavaScript.
-        */}
+        {/* JSON-LD: server-rendered, single @graph. */}
         <JsonLd />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
