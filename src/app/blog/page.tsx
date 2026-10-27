@@ -1,44 +1,39 @@
-// PATH: src/app/blog/page.tsx
 import Link from 'next/link';
 import { blogPosts, blogCategories } from '@/data/blog';
+import { SITE, absoluteUrl } from '@/lib/site';
 
-// JSON-LD for this specific page — Blog entity + Breadcrumb.
-// These are separate from the global JsonLd in layout.tsx which covers the home page.
+// Blog entity + Breadcrumb for /blog.
+// The @id values must match the ones referenced in JsonLd.tsx (#person, #website, /blog#blog).
 function BlogPageJsonLd() {
-  const blogEntity = {
+  const graph = {
     '@context': 'https://schema.org',
-    '@type': 'Blog',
-    '@id': 'https://www.ahkhan.online/blog#blog',
-    url: 'https://www.ahkhan.online/blog',
-    name: 'Research & Writing — A H Khan',
-    description:
-      'Research notes, build logs, and articles on AI, robotics, LLMs, and autonomous systems by A H Khan from Bangalore, India.',
-    author: {
-      '@type': 'Person',
-      '@id': 'https://www.ahkhan.online/#person',
-      name: 'A H Khan',
-    },
-    inLanguage: 'en-US',
-    isPartOf: {
-      '@type': 'WebSite',
-      '@id': 'https://www.ahkhan.online/#website',
-    },
-  };
-
-  const breadcrumb = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.ahkhan.online' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://www.ahkhan.online/blog' },
+    '@graph': [
+      {
+        '@type': 'Blog',
+        '@id': absoluteUrl('/blog#blog'),
+        url: absoluteUrl('/blog'),
+        name: 'Research & Writing — A H Khan',
+        description:
+          'Research notes, build logs, and articles on AI, robotics, LLMs, and autonomous systems by A H Khan from Bangalore, India.',
+        author: { '@id': absoluteUrl('/#person') },
+        isPartOf: { '@id': absoluteUrl('/#website') },
+        inLanguage: SITE.locale,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: absoluteUrl('/blog') },
+        ],
+      },
     ],
   };
 
   return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogEntity) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
-    </>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, '\\u003c') }}
+    />
   );
 }
 
@@ -52,7 +47,7 @@ export default function BlogPage() {
       <main className="px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="max-w-5xl mx-auto">
 
-          {/* Breadcrumb — visible to users and search crawlers */}
+          {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="mb-10">
             <ol className="flex items-center gap-2 text-[9px] font-mono tracking-[0.2em] text-white/20">
               <li>
@@ -63,7 +58,7 @@ export default function BlogPage() {
             </ol>
           </nav>
 
-          {/* Section header — matches site section pattern */}
+          {/* Section header */}
           <div className="mb-14 sm:mb-20">
             <div className="flex items-baseline gap-5 mb-3">
               <span className="text-[10px] font-mono text-white/15 tracking-widest">007</span>
@@ -82,8 +77,7 @@ export default function BlogPage() {
             </div>
           </div>
 
-          {/* Topic clusters — keyword signals even when posts array is empty.
-              These are crawlable text, not just decorative. */}
+          {/* Topics */}
           <div className="mb-14">
             <p className="text-[9px] font-mono tracking-[0.3em] text-white/20 mb-4">TOPICS</p>
             <div className="flex flex-wrap gap-2">
@@ -100,7 +94,6 @@ export default function BlogPage() {
 
           {/* Posts list */}
           {published.length === 0 ? (
-            // Empty state — matches the site's terminal aesthetic, doesn't look broken
             <div className="border border-white/[0.06] p-10 sm:p-16 text-center">
               <p className="text-[9px] font-mono tracking-[0.3em] text-white/15 mb-5">
                 INITIALIZING CONTENT BUFFER...
@@ -124,7 +117,6 @@ export default function BlogPage() {
                   className="border border-white/[0.07] hover:border-white/[0.18] transition-colors duration-300 group"
                 >
                   <Link href={`/blog/${post.slug}`} className="block p-6 sm:p-8">
-                    {/* Post meta */}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
                       <time
                         dateTime={post.date}
@@ -142,17 +134,14 @@ export default function BlogPage() {
                       </span>
                     </div>
 
-                    {/* Title */}
                     <h2 className="text-xl sm:text-2xl font-light tracking-wide text-white/80 group-hover:text-white transition-colors duration-300 mb-2">
                       {post.title}
                     </h2>
 
-                    {/* Description */}
                     <p className="text-xs sm:text-sm font-light text-white/40 leading-relaxed">
                       {post.description}
                     </p>
 
-                    {/* Tags */}
                     <div className="flex flex-wrap gap-2 mt-4">
                       {post.tags.map((tag) => (
                         <span
