@@ -1,40 +1,35 @@
-// PATH: src/app/blog/[slug]/page.tsx
-// Template for individual blog posts. Add content by populating blogPosts in data/blog.ts.
-// generateMetadata produces per-post title/description/OG tags automatically.
-// BlogPosting + BreadcrumbList schemas render server-side for immediate indexing.
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { blogPosts } from '@/data/blog';
+import { SITE, SITE_URL, absoluteUrl } from '@/lib/site';
 
 interface PageProps {
   params: { slug: string };
 }
 
-// Dynamic metadata — each post gets its own unique title, description, and OG image.
-// Uses the root layout title template: "{post.title} | A H Khan"
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const post = blogPosts.find((p) => p.slug === params.slug);
   if (!post || !post.published) return { title: 'Post Not Found' };
 
+  const url = absoluteUrl(`/blog/${post.slug}`);
+
   return {
     title: post.title,
     description: post.description,
-    authors: [{ name: 'A H Khan', url: 'https://www.ahkhan.online' }],
-    alternates: {
-      canonical: `https://www.ahkhan.online/blog/${post.slug}`,
-    },
+    authors: [{ name: SITE.name, url: SITE_URL }],
+    alternates: { canonical: url },
     openGraph: {
       type: 'article',
-      url: `https://www.ahkhan.online/blog/${post.slug}`,
+      url,
       title: post.title,
       description: post.description,
       publishedTime: post.date,
-      authors: ['https://www.ahkhan.online'],
+      authors: [SITE_URL],
       tags: post.tags,
       images: [
         {
-          url: '/a-h-khan.webp',
+          url: absoluteUrl('/a-h-khan.webp'),
           width: 1200,
           height: 630,
           alt: `${post.title} — A H Khan`,
@@ -46,66 +41,47 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: post.title,
       description: post.description,
-      creator: '@AHMEDAlp15',
-      images: ['/a-h-khan.webp'],
+      creator: SITE.twitterHandle,
+      images: [absoluteUrl('/a-h-khan.webp')],
     },
   };
 }
 
-// Pre-generates static paths for all published posts at build time.
-// Add more posts to blogPosts array and they'll be included automatically.
 export async function generateStaticParams() {
-  return blogPosts
-    .filter((p) => p.published)
-    .map((p) => ({ slug: p.slug }));
+  return blogPosts.filter((p) => p.published).map((p) => ({ slug: p.slug }));
 }
 
 export default function BlogPost({ params }: PageProps) {
   const post = blogPosts.find((p) => p.slug === params.slug);
   if (!post || !post.published) notFound();
 
-  // BlogPosting schema — Google uses this to understand the article's topic,
-  // author, and publication date. The @id links back to the author Person entity.
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    '@id': `https://www.ahkhan.online/blog/${post.slug}#article`,
-    headline: post.title,
-    description: post.description,
-    datePublished: post.date,
-    dateModified: post.date,
-    url: `https://www.ahkhan.online/blog/${post.slug}`,
-    mainEntityOfPage: `https://www.ahkhan.online/blog/${post.slug}`,
-    author: {
-      '@type': 'Person',
-      '@id': 'https://www.ahkhan.online/#person',
-      name: 'A H Khan',
-      url: 'https://www.ahkhan.online',
-    },
-    publisher: {
-      '@type': 'Person',
-      '@id': 'https://www.ahkhan.online/#person',
-      name: 'A H Khan',
-    },
-    keywords: post.tags.join(', '),
-    inLanguage: 'en-US',
-    isPartOf: {
-      '@type': 'Blog',
-      '@id': 'https://www.ahkhan.online/blog#blog',
-    },
-  };
+  const url = absoluteUrl(`/blog/${post.slug}`);
 
-  const breadcrumbSchema = {
+  const graph = {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.ahkhan.online' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://www.ahkhan.online/blog' },
+    '@graph': [
       {
-        '@type': 'ListItem',
-        position: 3,
-        name: post.title,
-        item: `https://www.ahkhan.online/blog/${post.slug}`,
+        '@type': 'BlogPosting',
+        '@id': `${url}#article`,
+        headline: post.title,
+        description: post.description,
+        datePublished: post.date,
+        dateModified: post.date,
+        url,
+        mainEntityOfPage: url,
+        author: { '@id': absoluteUrl('/#person') },
+        publisher: { '@id': absoluteUrl('/#person') },
+        keywords: post.tags.join(', '),
+        inLanguage: SITE.locale,
+        isPartOf: { '@id': absoluteUrl('/blog#blog') },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: absoluteUrl('/blog') },
+          { '@type': 'ListItem', position: 3, name: post.title, item: url },
+        ],
       },
     ],
   };
@@ -120,11 +96,7 @@ export default function BlogPost({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, '\\u003c') }}
       />
 
       <main className="px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -163,7 +135,6 @@ export default function BlogPost({ params }: PageProps) {
               </span>
             </div>
 
-            {/* h1 — only one per page, clear keyword signal */}
             <h1 className="text-3xl sm:text-5xl font-extralight tracking-tight text-white/95 mb-5 leading-tight">
               {post.title}
             </h1>
@@ -175,15 +146,7 @@ export default function BlogPost({ params }: PageProps) {
             <div className="h-px w-full bg-white/[0.07]" />
           </header>
 
-          {/* ─── Article body ─────────────────────────────────────────────────
-              Drop your post content here.
-              Options:
-                1. JSX / React components directly
-                2. MDX (install @next/mdx and update next.config.ts)
-                3. Raw HTML via dangerouslySetInnerHTML (not recommended)
-              The prose-* classes below (from @tailwindcss/typography) will
-              style whatever you put here consistently with the site aesthetic.
-          ─────────────────────────────────────────────────────────────────── */}
+          {/* Article body: needs @tailwindcss/typography for the prose-* classes. */}
           <article
             className="
               prose prose-invert prose-sm sm:prose-base max-w-none
