@@ -1,33 +1,22 @@
-// PATH: src/app/sitemap.ts
-// REPLACE your existing sitemap.ts with this.
-// Blog entries are generated dynamically from blogPosts — add a post to data/blog.ts
-// and it appears in the sitemap on the next build automatically.
+// src/app/sitemap.ts
 import type { MetadataRoute } from 'next';
 import { blogPosts } from '@/data/blog';
+import { LAST_MODIFIED, absoluteUrl } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const blogEntries = blogPosts
+  const published = blogPosts
     .filter((p) => p.published)
-    .map((post) => ({
-      url:              `https://www.ahkhan.online/blog/${post.slug}`,
-      lastModified:     new Date(post.date),
-      changeFrequency:  'monthly' as const,
-      priority:         0.7,
-    }));
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  // /blog is only as fresh as its newest post.
+  const blogLastMod = published[0]?.date ?? LAST_MODIFIED;
 
   return [
-    {
-      url:             'https://www.ahkhan.online',
-      lastModified:    new Date(),
-      changeFrequency: 'monthly',
-      priority:        1.0,
-    },
-    {
-      url:             'https://www.ahkhan.online/blog',
-      lastModified:    new Date(),
-      changeFrequency: 'weekly',   // weekly = tells Google to re-check for new posts
-      priority:        0.7,
-    },
-    ...blogEntries,
+    { url: absoluteUrl('/'), lastModified: LAST_MODIFIED },
+    { url: absoluteUrl('/blog'), lastModified: blogLastMod },
+    ...published.map((post) => ({
+      url: absoluteUrl(`/blog/${post.slug}`),
+      lastModified: post.date,
+    })),
   ];
 }
