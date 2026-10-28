@@ -1,6 +1,14 @@
 // src/components/JsonLd.tsx
 // Server Component. Emits ONE @graph script instead of nine separate blocks.
-import { SITE, SITE_URL, ORGS, SOCIAL, LAST_MODIFIED, absoluteUrl } from '@/lib/site';
+import {
+  SITE,
+  SITE_URL,
+  ORGS,
+  SOCIAL,
+  LAST_MODIFIED,
+  SITE_CREATED,
+  absoluteUrl,
+} from '@/lib/site';
 import { blogPosts } from '@/data/blog';
 
 const ID = {
@@ -48,10 +56,7 @@ const person = {
     SOCIAL.github,
     SOCIAL.twitter,
   ],
-  worksFor: [
-    { '@id': ID.aixrobo },
-    { '@id': ID.nafrok },
-  ],
+  worksFor: [{ '@id': ID.aixrobo }, { '@id': ID.nafrok }],
   alumniOf: {
     '@type': 'CollegeOrUniversity',
     name: 'CMR University',
@@ -132,7 +137,8 @@ const nafrok = {
           priceCurrency: 'INR',
           minPrice: 15000,
         },
-        description: 'Custom business website with SEO optimization and mobile-first design (starting price)',
+        description:
+          'Custom business website with SEO optimization and mobile-first design (starting price)',
       },
       {
         '@type': 'Offer',
@@ -143,7 +149,8 @@ const nafrok = {
           priceCurrency: 'INR',
           minPrice: 45000,
         },
-        description: 'Full e-commerce platform with product management and payment integration (starting price)',
+        description:
+          'Full e-commerce platform with product management and payment integration (starting price)',
       },
     ],
   },
@@ -191,7 +198,8 @@ const profilePage = {
   '@id': ID.profile,
   url: SITE_URL,
   name: SITE.title,
-  dateCreated: '2024-01-01',
+  // Must be full ISO 8601 datetimes with timezone, or Search Console flags them.
+  dateCreated: SITE_CREATED,
   dateModified: LAST_MODIFIED,
   mainEntity: { '@id': ID.person },
   isPartOf: { '@id': ID.website },
