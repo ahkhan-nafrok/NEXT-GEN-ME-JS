@@ -3,9 +3,12 @@
 
 export const SITE_URL = 'https://ahmedhussainkhan.me';
 
-// Bump this when page content meaningfully changes.
-// Used for sitemap lastmod and schema dateModified.
-export const LAST_MODIFIED = '2026-10-27';
+// Full ISO 8601 datetimes WITH time and timezone (IST, +05:30).
+// Google's Profile page validator rejects bare dates like "2026-10-27".
+// Bump LAST_MODIFIED whenever page content meaningfully changes.
+// Used for schema dateModified and sitemap lastmod.
+export const LAST_MODIFIED = '2026-10-28T00:00:00+05:30';
+export const SITE_CREATED = '2024-01-01T00:00:00+05:30';
 
 export const SITE = {
   name: 'A H Khan',
